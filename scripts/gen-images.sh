@@ -12,12 +12,17 @@ STYLE="warm editorial specialty coffee photography, soft natural window light, w
 gen() {
   local name="$1"; local size="$2"; local prompt="$3"
   if [ -s "$OUT/$name" ]; then echo "SKIP $name"; return; fi
-  z-ai image -p "$prompt, $STYLE" -o "$OUT/$name" -s "$size" >/dev/null 2>&1 \
-    && echo "OK  $name" || echo "FAIL $name"
+  for attempt in 1 2 3 4; do
+    if z-ai image -p "$prompt, $STYLE" -o "$OUT/$name" -s "$size" >/dev/null 2>&1 && [ -s "$OUT/$name" ]; then
+      echo "OK  $name (attempt $attempt)"; sleep 4; return
+    fi
+    echo "RETRY $name (attempt $attempt failed)"; sleep $((attempt * 12))
+  done
+  echo "FAIL $name"
 }
 
-gen hero.jpg 1440x720 "cinematic barista hands pulling a rich espresso shot from a classic chrome espresso machine into a small ceramic cup, dark moody cafe counter, steam and warm backlight, dark brown espresso tones"
-gen beans-macro.jpg 1440x720 "extreme close-up macro texture of glossy dark roasted coffee beans filling the whole frame, rich brown tones, soft directional light"
+gen hero.jpg 1440x768 "cinematic barista hands pulling a rich espresso shot from a classic chrome espresso machine into a small ceramic cup, dark moody cafe counter, steam and warm backlight, dark brown espresso tones"
+gen beans-macro.jpg 1440x768 "extreme close-up macro texture of glossy dark roasted coffee beans filling the whole frame, rich brown tones, soft directional light"
 gen brew-pourover.jpg 864x1152 "barista slowly pouring a thin stream of hot water from a gooseneck kettle into a ceramic pour over dripper, blooming coffee, glass server below, warm side light on wooden brew bar"
 gen roast-drum.jpg 1344x768 "coffee beans tumbling in the open drum of a vintage copper and steel coffee roaster, warm amber glow, light smoke, artisan roastery workshop"
 gen hands-beans.jpg 864x1152 "hands cupping freshly roasted coffee beans above a wooden scoop on a rustic wooden table, scattered beans, warm window light"

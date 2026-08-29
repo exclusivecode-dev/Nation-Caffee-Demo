@@ -30,3 +30,22 @@ model Post {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+/// Contact + wholesale form submissions.
+/// `topic` holds the contact-form topic ("general" | "wholesale" | "events" |
+/// "collaboration" | "shop") or, for wholesale inquiries, the business type.
+/// `meta` is a JSON string for structured extras (businessName, businessType,
+/// estimatedMonthlyVolume, interests, consent, userAgent) so the table stays
+/// flat while still capturing both form variants.
+model Inquiry {
+  id        String   @id @default(cuid())
+  type      String   // "contact" | "wholesale"
+  name      String
+  email     String?
+  phone     String?
+  topic     String?  // contact topic or wholesale business type
+  message   String
+  meta      String?  // JSON string for extra structured fields
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+}

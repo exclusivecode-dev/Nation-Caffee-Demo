@@ -1,0 +1,143 @@
+"use client";
+
+import { MapPin, Phone, Clock, Navigation, Instagram, Facebook } from "lucide-react";
+import { SectionHeading } from "@/components/site/section-heading";
+import { Reveal } from "@/components/site/motion";
+import { openingHours, location, contact, socials, siteSettings } from "@/content/site";
+import { trackEvent } from "@/lib/analytics";
+
+/**
+ * Visit — address, hours, phone, map. The map is an OpenStreetMap embed
+ * (no API keys); if the iframe can't load, a clear external-link fallback
+ * stays available. Coordinates are approximate (neighborhood level).
+ */
+export function VisitSection() {
+  const { lat, lng } = location.coordinatesApprox;
+  const bbox = `${lng - 0.006}%2C${lat - 0.0035}%2C${lng + 0.006}%2C${lat + 0.0035}`;
+  const osmSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lng}`;
+
+  return (
+    <section id="visit" aria-labelledby="visit-title" className="section-pad scroll-mt-20">
+      <div className="container-x">
+        <SectionHeading
+          index="09"
+          kicker="Visit"
+          title={
+            <span id="visit-title">
+              Come as you are.{" "}
+              <em className="font-light italic text-terracotta">Leave caffeinated.</em>
+            </span>
+          }
+          lede="One address, one room, one roastery. Behind the former Hotel Russia, a short walk from Oybek metro — look for the smell of roast in the morning."
+        />
+
+        <div className="mt-12 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+          {/* Info card */}
+          <Reveal className="flex flex-col gap-6 rounded-lg border border-sand bg-card p-6 sm:p-8">
+            <div className="flex items-start gap-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-terracotta/10 text-terracotta">
+                <MapPin className="h-5 w-5" aria-hidden />
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-espresso">Address</h3>
+                <p className="mt-1 text-[0.9375rem] text-muted-foreground">
+                  {location.street}, {location.city}, {location.country}
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground/80">{location.transit}</p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <a
+                    href={location.links.yandex}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackEvent("map_click", { source: "visit-yandex" })}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-4 py-2 text-xs font-semibold text-cream transition-colors hover:bg-roast"
+                  >
+                    <Navigation className="h-3.5 w-3.5" aria-hidden />
+                    Yandex Maps
+                  </a>
+                  <a
+                    href={location.links.google}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackEvent("map_click", { source: "visit-google" })}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-sand-deep/60 px-4 py-2 text-xs font-semibold text-espresso transition-colors hover:bg-sand/60"
+                  >
+                    Google Maps
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4 border-t border-sand/80 pt-6">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-caramel/15 text-clay">
+                <Clock className="h-5 w-5" aria-hidden />
+              </span>
+              <div className="w-full">
+                <h3 className="text-sm font-semibold text-espresso">Hours</h3>
+                <dl className="mt-2 space-y-1.5">
+                  {openingHours.map((h) => (
+                    <div key={h.days} className="flex items-baseline justify-between gap-4 text-sm">
+                      <dt className="text-muted-foreground">{h.days}</dt>
+                      <dd className="font-mono text-[0.8125rem] text-espresso">{h.time}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4 border-t border-sand/80 pt-6">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sage-soft text-sage">
+                <Phone className="h-5 w-5" aria-hidden />
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-espresso">Call us</h3>
+                <a
+                  href={contact.phoneHref}
+                  className="mt-1 block font-mono text-[0.9375rem] text-espresso underline-offset-4 hover:underline"
+                >
+                  {contact.phoneDisplay}
+                </a>
+                <p className="mt-1 text-xs text-muted-foreground/80">{contact.responseNote}</p>
+                <div className="mt-3 flex gap-2">
+                  {socials.map((s) => {
+                    const Icon = s.id === "instagram" ? Instagram : Facebook;
+                    return (
+                      <a
+                        key={s.id}
+                        href={s.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${siteSettings.name} on ${s.label}`}
+                        onClick={() => trackEvent("social_click", { network: s.id, source: "visit" })}
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-sand-deep/50 text-espresso/70 transition-colors hover:border-caramel hover:text-caramel"
+                      >
+                        <Icon className="h-4 w-4" aria-hidden />
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Map */}
+          <Reveal delay={0.08} className="relative min-h-[22rem] overflow-hidden rounded-lg border border-sand bg-sand/40">
+            <iframe
+              title={`Map: ${siteSettings.name}, ${location.full}`}
+              src={osmSrc}
+              loading="lazy"
+              className="absolute inset-0 h-full w-full border-0"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-espresso/60 to-transparent p-4">
+              <p className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-espresso/85 px-4 py-2 text-xs font-medium text-cream backdrop-blur">
+                <MapPin className="h-3.5 w-3.5 text-caramel" aria-hidden />
+                {location.street} · {location.district}
+              </p>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
