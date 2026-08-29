@@ -1,35 +1,40 @@
 "use client";
 
-import { MapPin, Phone, Clock, Navigation, Instagram, Facebook } from "lucide-react";
+import { useEffect, useState } from "react";
+import { MapPin, Phone, Clock, Navigation, Instagram, Facebook, Globe2 } from "lucide-react";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Reveal } from "@/components/site/motion";
 import { OpenStatusPill } from "@/components/site/open-status-pill";
-import { openingHours, location, contact, socials, siteSettings } from "@/content/site";
+import { openingHours, location, contact, socials } from "@/content/site";
+import { tashkentTime } from "@/lib/cafe-status";
+import { useLang } from "@/lib/lang-context";
 import { trackEvent } from "@/lib/analytics";
 
 /**
- * Visit — address, hours, phone, map. The map is an OpenStreetMap embed
- * (no API keys); if the iframe can't load, a clear external-link fallback
- * stays available. Coordinates are approximate (neighborhood level).
+ * Visit — address, hours, phone, live local time, map. The map is an
+ * OpenStreetMap embed (no API keys); if the iframe can't load, clear
+ * external-link fallbacks stay available. Coordinates are approximate
+ * (neighborhood level). Bilingual; clock chip refreshes every 30 s.
  */
 export function VisitSection() {
   const { lat, lng } = location.coordinatesApprox;
   const bbox = `${lng - 0.006}%2C${lat - 0.0035}%2C${lng + 0.006}%2C${lat + 0.0035}`;
   const osmSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lng}`;
+  const { t } = useLang();
 
   return (
     <section id="visit" aria-labelledby="visit-title" className="section-pad scroll-mt-20">
       <div className="container-x">
         <SectionHeading
           index="10"
-          kicker="Visit"
+          kicker={t.visit.kicker}
           title={
             <span id="visit-title">
-              Come as you are.{" "}
-              <em className="font-light italic text-terracotta">Leave caffeinated.</em>
+              {t.visit.titlePre}
+              <em className="font-light italic text-terracotta">{t.visit.titleEm}</em>
             </span>
           }
-          lede="One address, one room, one roastery. Behind the former Hotel Russia, a short walk from Oybek metro — look for the smell of roast in the morning."
+          lede={t.visit.lede}
         />
 
         <div className="mt-12 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
@@ -40,11 +45,11 @@ export function VisitSection() {
                 <MapPin className="h-5 w-5" aria-hidden />
               </span>
               <div>
-                <h3 className="text-sm font-semibold text-espresso">Address</h3>
+                <h3 className="text-sm font-semibold text-espresso">{t.visit.addressLabel}</h3>
                 <p className="mt-1 text-[0.9375rem] text-muted-foreground">
                   {location.street}, {location.city}, {location.country}
                 </p>
-                <p className="mt-0.5 text-xs text-muted-foreground/80">{location.transit}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground/80">{t.visit.transitNote(location.transit)}</p>
                 <div className="mt-3 flex flex-wrap gap-3">
                   <a
                     href={location.links.yandex}
@@ -74,16 +79,19 @@ export function VisitSection() {
                 <Clock className="h-5 w-5" aria-hidden />
               </span>
               <div className="w-full">
-                <h3 className="text-sm font-semibold text-espresso">Hours</h3>
+                <h3 className="text-sm font-semibold text-espresso">{t.visit.hoursLabel}</h3>
                 <dl className="mt-2 space-y-1.5">
                   {openingHours.map((h) => (
                     <div key={h.days} className="flex items-baseline justify-between gap-4 text-sm">
-                      <dt className="text-muted-foreground">{h.days}</dt>
+                      <dt className="text-muted-foreground">{t.visit.days[h.days]}</dt>
                       <dd className="font-mono text-[0.8125rem] text-espresso">{h.time}</dd>
                     </div>
                   ))}
                 </dl>
-                <OpenStatusPill tone="light" className="mt-2.5" />
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <OpenStatusPill tone="light" />
+                  <TashkentClock />
+                </div>
               </div>
             </div>
 
@@ -92,14 +100,14 @@ export function VisitSection() {
                 <Phone className="h-5 w-5" aria-hidden />
               </span>
               <div>
-                <h3 className="text-sm font-semibold text-espresso">Call us</h3>
+                <h3 className="text-sm font-semibold text-espresso">{t.visit.callUs}</h3>
                 <a
                   href={contact.phoneHref}
                   className="mt-1 block font-mono text-[0.9375rem] text-espresso underline-offset-4 hover:underline"
                 >
                   {contact.phoneDisplay}
                 </a>
-                <p className="mt-1 text-xs text-muted-foreground/80">{contact.responseNote}</p>
+                <p className="mt-1 text-xs text-muted-foreground/80">{t.forms.responseNote}</p>
                 <div className="mt-3 flex gap-2">
                   {socials.map((s) => {
                     const Icon = s.id === "instagram" ? Instagram : Facebook;
@@ -109,7 +117,7 @@ export function VisitSection() {
                         href={s.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`${siteSettings.name} on ${s.label}`}
+                        aria-label={`${s.label}: ${s.handle}`}
                         onClick={() => trackEvent("social_click", { network: s.id, source: "visit" })}
                         className="flex h-9 w-9 items-center justify-center rounded-full border border-sand-deep/50 text-espresso/70 transition-colors hover:border-caramel hover:text-caramel"
                       >
@@ -125,7 +133,7 @@ export function VisitSection() {
           {/* Map */}
           <Reveal delay={0.08} className="relative min-h-[22rem] overflow-hidden rounded-lg border border-sand bg-sand/40">
             <iframe
-              title={`Map: ${siteSettings.name}, ${location.full}`}
+              title={`Map: Coffee Nation, ${location.full}`}
               src={osmSrc}
               loading="lazy"
               className="absolute inset-0 h-full w-full border-0"
@@ -141,5 +149,38 @@ export function VisitSection() {
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Live wall-clock chip for Tashkent (the café's actual timezone).
+ * Updates every 30 s; hydration-safe placeholder until mounted.
+ */
+function TashkentClock() {
+  const { t } = useLang();
+  const [time, setTime] = useState<string | null>(null);
+
+  useEffect(() => {
+    const update = () => {
+      const { hh, mm } = tashkentTime();
+      setTime(`${hh}:${mm}`);
+    };
+    update();
+    const id = setInterval(update, 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  if (!time) {
+    return <span className="inline-flex items-center gap-1.5 opacity-0" aria-hidden>···</span>;
+  }
+
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.16em] text-muted-foreground"
+      title="Asia/Tashkent (UTC+5)"
+    >
+      <Globe2 className="h-3.5 w-3.5 text-sage" aria-hidden />
+      {t.visit.localTimeLabel} · {time}
+    </span>
   );
 }

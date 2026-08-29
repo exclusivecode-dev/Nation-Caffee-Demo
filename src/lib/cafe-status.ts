@@ -23,14 +23,22 @@ function tashkentNow(): { h: number; m: number; dow: number } {
 
 export type CafeStatus = {
   open: boolean;
-  /** e.g. "Open now — closes at 21:00" */
-  label: string;
-  /** Short pill text: "Open now" | "Closed" */
-  short: string;
+  /** Short pill text key: "open" | "closed" — localized in the component. */
+  short: "open" | "closed";
+  /** Semantic variant + any time strings; the component localizes the copy. */
+  variant: "open" | "closing-soon" | "opens-today" | "opens-tomorrow";
+  /** HH:MM close time (when open) or open time (when announcing opening). */
+  time?: string;
 };
 
 const fmt = (h: number, m: number) =>
   `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+
+/** Current Tashkent wall-clock time (Asia/Tashkent, UTC+5, no DST). */
+export function tashkentTime(): { hh: string; mm: string } {
+  const { h, m } = tashkentNow();
+  return { hh: String(h).padStart(2, "0"), mm: String(m).padStart(2, "0") };
+}
 
 export function getCafeStatus(): CafeStatus {
   const { h, m, dow } = tashkentNow();
@@ -47,10 +55,9 @@ export function getCafeStatus(): CafeStatus {
     const closingSoon = minutesLeft <= 60;
     return {
       open: true,
-      short: "Open now",
-      label: closingSoon
-        ? `Open now — last pour before ${fmt(closesAt.h, closesAt.m)}`
-        : `Open now — closes at ${fmt(closesAt.h, closesAt.m)}`,
+      short: "open",
+      variant: closingSoon ? "closing-soon" : "open",
+      time: fmt(closesAt.h, closesAt.m),
     };
   }
 
@@ -58,8 +65,9 @@ export function getCafeStatus(): CafeStatus {
   if (nowMin < openMin) {
     return {
       open: false,
-      short: "Closed",
-      label: `Opens today at ${fmt(opensAt.h, opensAt.m)}`,
+      short: "closed",
+      variant: "opens-today",
+      time: fmt(opensAt.h, opensAt.m),
     };
   }
 
@@ -68,10 +76,9 @@ export function getCafeStatus(): CafeStatus {
   const nextIsSunday = (dow + 1) % 7 === 0;
   return {
     open: false,
-    short: "Closed",
-    label: nextIsSunday
-      ? "Opens tomorrow at 10:00"
-      : "Opens tomorrow at 08:00",
+    short: "closed",
+    variant: "opens-tomorrow",
+    time: nextIsSunday ? "10:00" : "08:00",
   };
 }
 

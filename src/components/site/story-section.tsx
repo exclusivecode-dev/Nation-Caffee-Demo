@@ -4,14 +4,29 @@ import Image from "next/image";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/site/motion";
 import { storyChapters, storyValues, honestSignals } from "@/content/story";
+import {
+  ruStoryChapters,
+  ruStoryValues,
+  ruStorySignals,
+} from "@/content/i18n-ru-content";
+import { localize } from "@/content/i18n";
+import { useLang } from "@/lib/lang-context";
 import { images } from "@/content/images";
 
 /**
- * Story — a human, credible arc built only on verified facts.
+ * Story — a human, credible arc built only on verified facts, bilingual.
  * Chapters carry the timeline; values carry the character; signals carry
  * real, dated numbers (no invented awards or testimonials).
  */
 export function StorySection() {
+  const { t, lang } = useLang();
+
+  const chapters = localize(lang, storyChapters, ruStoryChapters);
+  const values =
+    lang === "ru" ? ruStoryValues : storyValues.map((v) => ({ ...v }));
+  const signals =
+    lang === "ru" ? ruStorySignals : honestSignals.map((s) => ({ ...s }));
+
   return (
     <section id="story" aria-labelledby="story-title" className="section-pad scroll-mt-20">
       <div className="container-x">
@@ -20,18 +35,19 @@ export function StorySection() {
           <div>
             <SectionHeading
               index="06"
-              kicker="Our story"
+              kicker={t.story.kicker}
               title={
                 <span id="story-title">
-                  It started with a{" "}
-                  <em className="font-light italic text-terracotta">question</em>.
+                  {t.story.titlePre}
+                  <em className="font-light italic text-terracotta">{t.story.titleEm}</em>
+                  {t.story.titlePost}
                 </span>
               }
-              lede="Coffee Nation wasn't designed in a boardroom. It grew the way good coffee does — slowly, with attention, one honest decision at a time."
+              lede={t.story.lede}
             />
 
             <ol className="mt-12 space-y-0 border-l border-sand">
-              {storyChapters.map((c, i) => (
+              {chapters.map((c, i) => (
                 <Reveal key={c.id} delay={i * 0.04} className="group relative pb-10 pl-8 last:pb-0 sm:pl-10">
                   <span
                     className="absolute -left-[7px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-terracotta bg-cream transition-colors duration-300 group-hover:bg-terracotta"
@@ -66,12 +82,12 @@ export function StorySection() {
                 />
               </figure>
               <figcaption className="mt-3 text-xs italic text-muted-foreground">
-                Tastings at the roastery — where every roast decision gets argued out.
+                {t.story.figcaption}
               </figcaption>
             </Reveal>
 
             <StaggerGroup className="space-y-4">
-              {storyValues.map((v) => (
+              {values.map((v) => (
                 <StaggerItem key={v.title} className="rounded-lg bg-parchment/80 p-4">
                   <p className="text-sm font-semibold text-espresso">{v.title}</p>
                   <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{v.body}</p>
@@ -83,9 +99,11 @@ export function StorySection() {
 
         {/* Honest signals — real numbers, real sources, real dates */}
         <StaggerGroup className="mt-16 grid gap-6 rounded-lg border border-sand bg-card p-8 sm:grid-cols-3 sm:p-10">
-          {honestSignals.map((s) => (
+          {signals.map((s, i) => (
             <StaggerItem key={s.label}>
-              <p className="font-display text-4xl text-espresso sm:text-5xl">{s.value}</p>
+              <p className="font-display text-4xl text-espresso sm:text-5xl">
+                {honestSignals[i].value}
+              </p>
               <p className="mt-1 text-sm font-medium text-espresso/85">{s.label}</p>
               <p className="mt-1.5 font-mono text-[0.625rem] uppercase leading-relaxed tracking-[0.12em] text-muted-foreground/80">
                 {s.source}
@@ -94,9 +112,7 @@ export function StorySection() {
           ))}
         </StaggerGroup>
         <Reveal className="mt-3">
-          <p className="text-xs italic text-muted-foreground/70">
-            Numbers above are real and dated. We believe sources belong next to statistics.
-          </p>
+          <p className="text-xs italic text-muted-foreground/70">{t.story.signalsNote}</p>
         </Reveal>
       </div>
     </section>

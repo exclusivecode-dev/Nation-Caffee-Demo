@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { getCafeStatus, type CafeStatus } from "@/lib/cafe-status";
+import { useLang } from "@/lib/lang-context";
 import { cn } from "@/lib/utils";
 
 /**
  * Live "Open now / Closed" pill, computed from the café's published
  * hours (Asia/Tashkent). Refreshes every 30 s while the tab is open.
+ * Copy is localized from the semantic status variant.
  */
 export function OpenStatusPill({
   tone = "dark",
@@ -16,6 +18,7 @@ export function OpenStatusPill({
   className?: string;
 }) {
   const [status, setStatus] = useState<CafeStatus | null>(null);
+  const { t } = useLang();
 
   useEffect(() => {
     const update = () => setStatus(getCafeStatus());
@@ -40,6 +43,15 @@ export function OpenStatusPill({
     );
   }
 
+  const label =
+    status.variant === "open"
+      ? t.status.open(status.time ?? "")
+      : status.variant === "closing-soon"
+        ? t.status.closingSoon(status.time ?? "")
+        : status.variant === "opens-today"
+          ? t.status.opensToday(status.time ?? "")
+          : t.status.opensTomorrow(status.time ?? "");
+
   return (
     <span
       className={cn(
@@ -47,7 +59,7 @@ export function OpenStatusPill({
         tone === "dark" ? "text-cream/70" : "text-muted-foreground",
         className
       )}
-      title={`Computed from published opening hours · Asia/Tashkent`}
+      title={t.status.title}
     >
       <span
         className={cn(
@@ -69,7 +81,7 @@ export function OpenStatusPill({
           )}
         />
       </span>
-      {status.label}
+      {label}
     </span>
   );
 }

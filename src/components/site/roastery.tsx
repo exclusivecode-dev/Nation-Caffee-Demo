@@ -7,42 +7,54 @@ import { ArrowRight, PackageCheck, ShoppingBag, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/site/motion";
+import { shopProducts, roasteryPrinciples, type ShopProduct } from "@/content/beans";
 import {
-  roasteryPrinciples,
-  shopProducts,
-  shopNote,
-  type ShopProduct,
-} from "@/content/beans";
+  ruShopProducts,
+  ruRoasteryPrinciples,
+} from "@/content/i18n-ru-content";
+import { localize } from "@/content/i18n";
+import { useLang } from "@/lib/lang-context";
 import { prefillContact } from "@/lib/contact-bus";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 /**
- * Roastery & shop — beans and gear with honest CTAs.
+ * Roastery & shop — beans and gear with honest CTAs, bilingual.
  * Prices are deliberately absent where unverified; the action is an
  * inquiry pre-filled with the product, not a fake checkout.
  */
 
 const filters = [
-  { id: "all", label: "Everything", icon: null },
-  { id: "beans", label: "Beans", icon: ShoppingBag },
-  { id: "equipment", label: "Equipment", icon: Wrench },
+  { id: "all", icon: null },
+  { id: "beans", icon: ShoppingBag },
+  { id: "equipment", icon: Wrench },
 ] as const;
 
 type FilterId = (typeof filters)[number]["id"];
 
+/** Grind picker ids — labels are localized; ids feed the prefilled message. */
+const GRIND_IDS = ["whole", "espresso", "filter", "press", "moka"] as const;
+type GrindId = (typeof GRIND_IDS)[number];
+
 export function RoasterySection() {
   const [filter, setFilter] = useState<FilterId>("all");
   const reduce = useReducedMotion();
+  const { t, lang } = useLang();
+
+  /** Localized product copy; ids/prices/kind stay sourced from the data file. */
+  const products = useMemo(
+    () => localize(lang, shopProducts, ruShopProducts) as ShopProduct[],
+    [lang]
+  );
 
   const visible = useMemo(
     () =>
       filter === "all"
-        ? shopProducts
-        : shopProducts.filter((p) =>
+        ? products
+        : products.filter((p) =>
             filter === "beans" ? p.kind === "beans" : p.kind !== "beans"
           ),
-    [filter]
+    [filter, products]
   );
 
   return (
@@ -61,7 +73,7 @@ export function RoasterySection() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-espresso/70 via-transparent to-transparent" />
           <p className="kicker absolute bottom-5 left-6 text-cream/90">
-            The roastery · same room as the bar
+            {t.roastery.bannerKicker}
           </p>
         </Reveal>
 
@@ -70,17 +82,21 @@ export function RoasterySection() {
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionHeading
               index="04"
-              kicker="Roastery & shop"
+              kicker={t.roastery.kicker}
               title={
                 <span id="roastery-title">
-                  Take the roast{" "}
-                  <em className="font-light italic text-terracotta">home</em>.
+                  {t.roastery.titlePre}
+                  <em className="font-light italic text-terracotta">{t.roastery.titleEm}</em>
+                  {t.roastery.titlePost}
                 </span>
               }
-              lede="Everything we pour at the bar, you can carry out the door — beans ground to your method, brew gear from the shelf, and advice that comes free with both."
+              lede={t.roastery.lede}
             />
             <div className="mt-8 space-y-5">
-              {roasteryPrinciples.map((p) => (
+              {(lang === "ru"
+                ? ruRoasteryPrinciples
+                : roasteryPrinciples.map((p) => ({ ...p }))
+              ).map((p) => (
                 <div key={p.title} className="border-l-2 border-caramel/60 pl-4">
                   <p className="text-sm font-semibold text-espresso">{p.title}</p>
                   <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
@@ -91,7 +107,7 @@ export function RoasterySection() {
 
           {/* Products */}
           <div>
-            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Product type">
+            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={t.roastery.productTypeAria}>
               {filters.map((f) => {
                 const Icon = f.icon;
                 const active = filter === f.id;
@@ -113,7 +129,7 @@ export function RoasterySection() {
                     )}
                   >
                     {Icon && <Icon className="h-3.5 w-3.5" aria-hidden />}
-                    {f.label}
+                    {t.roastery.filters[f.id]}
                   </button>
                 );
               })}
@@ -135,7 +151,7 @@ export function RoasterySection() {
               </motion.div>
             </AnimatePresence>
 
-            <p className="mt-5 text-xs leading-relaxed text-muted-foreground/80">{shopNote}</p>
+            <p className="mt-5 text-xs leading-relaxed text-muted-foreground/80">{t.roastery.shopNote}</p>
           </div>
         </div>
       </div>
@@ -143,17 +159,10 @@ export function RoasterySection() {
   );
 }
 
-const GRIND_OPTIONS = [
-  "Whole beans",
-  "For espresso",
-  "For filter",
-  "For french press",
-  "For moka",
-] as const;
-
 function ProductCard({ product }: { product: ShopProduct }) {
   const isBeans = product.kind === "beans";
-  const [grind, setGrind] = useState<string>(GRIND_OPTIONS[0]);
+  const { t } = useLang();
+  const [grind, setGrind] = useState<GrindId>("whole");
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-lg border border-sand bg-card transition-shadow duration-500 hover:shadow-[0_14px_40px_rgba(33,23,17,0.10)]">
@@ -224,10 +233,10 @@ function ProductCard({ product }: { product: ShopProduct }) {
         {isBeans && product.id !== "office-beans" && (
           <fieldset className="mt-4 border-t border-sand/80 pt-4">
             <legend className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-foreground">
-              Pick your grind
+              {t.roastery.grindLegend}
             </legend>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {GRIND_OPTIONS.map((g) => {
+              {GRIND_IDS.map((g) => {
                 const active = grind === g;
                 return (
                   <button
@@ -242,7 +251,7 @@ function ProductCard({ product }: { product: ShopProduct }) {
                         : "border-sand-deep/50 text-espresso/60 hover:border-espresso/40 hover:text-espresso"
                     )}
                   >
-                    {g}
+                    {t.roastery.grinds[g]}
                   </button>
                 );
               })}
@@ -258,12 +267,12 @@ function ProductCard({ product }: { product: ShopProduct }) {
             prefillContact({
               topic: "shop",
               message: isBeans
-                ? `Hello! I'd like to ask about "${product.name}" — ${grind.toLowerCase()}. Current price and availability, please.`
-                : `Hello! I'd like to ask about "${product.name}" (${product.availability.toLowerCase()}) — current price and availability, please.`,
+                ? t.roastery.askBeans(product.name, t.roastery.grinds[grind])
+                : t.roastery.askOther(product.name, product.availability),
             });
           }}
         >
-          Ask about this
+          {t.roastery.askAboutThis}
           <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
         </Button>
       </div>

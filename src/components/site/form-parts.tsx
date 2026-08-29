@@ -5,9 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useLang } from "@/lib/lang-context";
 import { cn } from "@/lib/utils";
 
-/** Shared, accessible form primitives used by both inquiry forms. */
+/** Shared, accessible form primitives used by both inquiry forms.
+ *  Fully bilingual via the language context. */
 
 export function Field({
   id,
@@ -24,6 +26,7 @@ export function Field({
   required?: boolean;
   children: React.ReactNode;
 }) {
+  const { t } = useLang();
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id} className="text-sm font-medium text-espresso">
@@ -34,7 +37,7 @@ export function Field({
           </span>
         ) : (
           <span className="ml-1.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-muted-foreground">
-            optional
+            {t.forms.optional}
           </span>
         )}
       </Label>
@@ -133,30 +136,33 @@ export function TextAreaField({
 }
 
 export function ConsentCheckbox({
+  id = "consent",
   checked,
   onChange,
   error,
 }: {
+  /** Must be unique per form — two forms share this page. */
+  id?: string;
   checked: boolean;
   onChange: (v: boolean) => void;
   error?: string[];
 }) {
+  const { t } = useLang();
   return (
     <div className="space-y-1.5">
       <div className="flex items-start gap-3">
         <Checkbox
-          id="consent"
+          id={id}
           checked={checked}
           onCheckedChange={(v) => onChange(v === true)}
           aria-invalid={Boolean(error?.length)}
           className="mt-0.5 border-sand-deep data-[state=checked]:border-espresso data-[state=checked]:bg-espresso"
         />
         <Label
-          htmlFor="consent"
+          htmlFor={id}
           className="text-xs leading-relaxed text-muted-foreground"
         >
-          I agree that this inquiry and my contact details may be stored so the team can
-          answer me. Nothing is shared with third parties.
+          {t.forms.consent}
         </Label>
       </div>
       {error && (
@@ -175,16 +181,19 @@ export function ConsentCheckbox({
 export function Honeypot({
   value,
   onChange,
+  id = "website",
 }: {
   value: string;
   onChange: (v: string) => void;
+  /** Must be unique per form — two forms share this page. */
+  id?: string;
 }) {
   return (
     <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-      <label htmlFor="website">Website</label>
+      <label htmlFor={id}>Website</label>
       <input
-        id="website"
-        name="website"
+        id={id}
+        name={id}
         type="text"
         tabIndex={-1}
         autoComplete="off"
@@ -204,6 +213,7 @@ export function SubmitButton({
   children: React.ReactNode;
   className?: string;
 }) {
+  const { t } = useLang();
   return (
     <button
       type="submit"
@@ -214,7 +224,7 @@ export function SubmitButton({
       )}
     >
       {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-      {pending ? "Sending…" : children}
+      {pending ? t.forms.sending : children}
     </button>
   );
 }
@@ -228,6 +238,7 @@ export function FormSuccess({
   body: string;
   onReset: () => void;
 }) {
+  const { t } = useLang();
   return (
     <div
       className="rounded-lg border border-sage/40 bg-sage-soft/50 p-6 sm:p-8"
@@ -252,7 +263,7 @@ export function FormSuccess({
         onClick={onReset}
         className="mt-5 text-sm font-semibold text-terracotta underline-offset-4 hover:underline"
       >
-        Send another message
+        {t.forms.sendAnother}
       </button>
     </div>
   );

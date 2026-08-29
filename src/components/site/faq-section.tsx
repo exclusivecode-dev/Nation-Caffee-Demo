@@ -9,13 +9,19 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { faqEntries } from "@/content/faq";
+import { ruFaq } from "@/content/i18n-ru-content";
+import { localize } from "@/content/i18n";
+import { useLang } from "@/lib/lang-context";
 
 /**
- * FAQ — accordion over honest, sourced answers.
+ * FAQ — accordion over honest, sourced answers, bilingual.
  * The JSON-LD (FAQPage) is rendered server-side in page metadata layer;
  * this component only renders UI, reading the same content file.
  */
 export function FaqSection() {
+  const { t, lang } = useLang();
+  const entries = localize(lang, faqEntries, ruFaq);
+
   return (
     <section id="faq" aria-labelledby="faq-title" className="section-pad scroll-mt-20">
       <div className="container-x">
@@ -23,14 +29,15 @@ export function FaqSection() {
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionHeading
               index="09"
-              kicker="Good to know"
+              kicker={t.faq.kicker}
               title={
                 <span id="faq-title">
-                  Questions people{" "}
-                  <em className="font-light italic text-terracotta">actually ask</em>.
+                  {t.faq.titlePre}
+                  <em className="font-light italic text-terracotta">{t.faq.titleEm}</em>
+                  {t.faq.titlePost}
                 </span>
               }
-              lede="The short version of what we answer at the counter every day. Anything missing — call, DM, or use the form below."
+              lede={t.faq.lede}
             />
           </div>
 
@@ -40,11 +47,11 @@ export function FaqSection() {
               collapsible
               className="rounded-lg border border-sand bg-card px-5 sm:px-7"
             >
-              {faqEntries.map((f, i) => (
+              {entries.map((f, i) => (
                 <AccordionItem
                   key={f.id}
                   value={f.id}
-                  className={i === faqEntries.length - 1 ? "border-b-0" : "border-sand/80"}
+                  className={i === entries.length - 1 ? "border-b-0" : "border-sand/80"}
                 >
                   <AccordionTrigger className="py-5 text-left font-display text-lg text-espresso hover:text-terracotta hover:no-underline [&>svg]:text-caramel">
                     {f.question}

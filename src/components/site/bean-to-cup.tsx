@@ -6,52 +6,38 @@ import { motion, useScroll, useSpring, useReducedMotion } from "framer-motion";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Reveal } from "@/components/site/motion";
 import { images } from "@/content/images";
+import { useLang } from "@/lib/lang-context";
 import { cn } from "@/lib/utils";
 
 /**
- * From Bean to Cup — five stages, one craft.
+ * From Bean to Cup — five stages, one craft. Bilingual via the dictionary.
  * A scroll-filling spine runs down the left edge; each stage alternates
  * image/text on desktop and stacks on mobile.
  */
 
 const stages = [
   {
-    step: "01",
-    title: "Source",
-    heading: "Green coffee, chosen by taste",
-    body: "Lots are picked the slow way — cupped, compared, argued over — never ordered off a price list. If a harvest doesn't taste like the last one, we say so and adjust.",
+    step: "01" as const,
     image: images.handsBeans,
     align: "right" as const,
   },
   {
-    step: "02",
-    title: "Roast",
-    heading: "Small batches, honest profiles",
-    body: "Roasting happens in-house, in batches small enough to correct mid-run. Every profile is drawn around the lot in the drum — not around a fixed number.",
+    step: "02" as const,
     image: images.roastDrum,
     align: "left" as const,
   },
   {
-    step: "03",
-    title: "Grind",
-    heading: "Ground for the method",
-    body: "Espresso, moka, press, pour over — grind size decides everything. Buy beans to take home and we grind them for exactly the way you brew.",
+    step: "03" as const,
     image: images.grinder,
     align: "right" as const,
   },
   {
-    step: "04",
-    title: "Brew",
-    heading: "Recipes, dialed in daily",
-    body: "Every morning starts the same way: dial in, taste, adjust. The bar runs on recipes written in grams and seconds — so your cup tastes the same on Tuesday as it did on Saturday.",
+    step: "04" as const,
     image: images.pourover,
     align: "left" as const,
   },
   {
-    step: "05",
-    title: "Cup",
-    heading: "And then — the point",
-    body: "All of that craft exists for one quiet moment: the first sip. Warm cup, right room, no rush. That part has been the plan all along.",
+    step: "05" as const,
     image: images.latteArt,
     align: "right" as const,
   },
@@ -60,6 +46,7 @@ const stages = [
 export function BeanToCup() {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const { t } = useLang();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start 0.7", "end 0.65"],
@@ -76,15 +63,15 @@ export function BeanToCup() {
       <div className="container-x relative z-10">
         <SectionHeading
           index="03"
-          kicker="From bean to cup"
+          kicker={t.btc.kicker}
           tone="dark"
           title={
             <span id="btc-title">
-              Five steps.{" "}
-              <em className="font-light italic text-caramel">Zero shortcuts.</em>
+              {t.btc.titlePre}
+              <em className="font-light italic text-caramel">{t.btc.titleEm}</em>
             </span>
           }
-          lede="The distance between a green seed and the cup in your hands is the whole craft. Here is how Coffee Nation walks it — every day, in that order."
+          lede={t.btc.lede}
         />
 
         <div className="relative mt-16">
@@ -97,7 +84,9 @@ export function BeanToCup() {
           </div>
 
           <ol className="space-y-16 sm:space-y-24">
-            {stages.map((s, i) => (
+            {stages.map((s, i) => {
+              const copy = t.btc.stages[s.step];
+              return (
               <li key={s.step} className="relative">
                 {/* Node */}
                 <span
@@ -122,11 +111,11 @@ export function BeanToCup() {
                     )}
                   >
                     <p className="kicker text-caramel">
-                      {s.step} — {s.title}
+                      {s.step} — {copy.title}
                     </p>
-                    <h3 className="display-3 mt-3 text-cream">{s.heading}</h3>
+                    <h3 className="display-3 mt-3 text-cream">{copy.heading}</h3>
                     <p className="mt-3 max-w-md text-sm leading-relaxed text-cream/70 sm:text-base">
-                      {s.body}
+                      {copy.body}
                     </p>
                   </Reveal>
 
@@ -152,7 +141,8 @@ export function BeanToCup() {
                   </Reveal>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ol>
         </div>
       </div>

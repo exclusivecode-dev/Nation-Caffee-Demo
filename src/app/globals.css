@@ -31,6 +31,14 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  /* font utilities — wire the next/font stacks into font-sans /
+     font-mono / font-display so the WHOLE site actually uses
+     Inter / JetBrains Mono / Fraunces (previously only .display-*
+     and .kicker did; body fell back to system-ui) */
+  --font-sans: var(--cn-font-sans);
+  --font-display: var(--cn-font-display);
+  --font-mono: var(--cn-font-mono);
+
   /* brand scale — the one place to retheme from */
   --color-cream: var(--cream);
   --color-parchment: var(--parchment);
@@ -59,6 +67,13 @@
   --cn-font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --cn-font-display: var(--font-fraunces), "Georgia", "Times New Roman", serif;
   --cn-font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+
+  /* RU edition: Fraunces has no Cyrillic — swap to Playfair Display */
+  &[lang="ru"] {
+    --cn-font-display: var(--font-playfair), "Georgia", "Times New Roman", serif;
+    /* Cyrillic reads a touch larger at the same optical size */
+    --cn-ru-tracking: -0.005em;
+  }
 
   /* warm neutrals */
   --cream: #f6f0e4;
@@ -308,5 +323,45 @@
   }
   .img-frame:hover img {
     transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Print — the menu section prints as a clean board                   */
+/* ------------------------------------------------------------------ */
+
+@media print {
+  /* chrome that makes no sense on paper */
+  header,
+  footer,
+  [data-noprint] {
+    display: none !important;
+  }
+
+  html {
+    scroll-padding-top: 0;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  section:not(#coffee) {
+    display: none !important;
+  }
+
+  #coffee {
+    padding: 0 !important;
+  }
+
+  #coffee .rounded-lg {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  /* avoid an item splitting across pages */
+  #coffee li {
+    break-inside: avoid;
   }
 }

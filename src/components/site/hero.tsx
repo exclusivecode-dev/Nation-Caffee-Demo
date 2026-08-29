@@ -6,6 +6,7 @@ import { ArrowDown, MapPin, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { images } from "@/content/images";
 import { openingHours, location } from "@/content/site";
+import { useLang } from "@/lib/lang-context";
 import { OpenStatusPill } from "@/components/site/open-status-pill";
 import { trackEvent } from "@/lib/analytics";
 
@@ -17,6 +18,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
  */
 export function Hero() {
   const reduce = useReducedMotion();
+  const { t } = useLang();
 
   const rise = (delay: number) =>
     reduce
@@ -53,23 +55,22 @@ export function Hero() {
           {...rise(0.1)}
           className="kicker text-caramel"
         >
-          Tashkent · Specialty coffee roastery &amp; café
+          {t.hero.kicker}
         </motion.p>
 
         <motion.h1
           {...rise(0.22)}
           className="display-1 mt-5 max-w-4xl text-cream"
         >
-          Coffee worth{" "}
-          <em className="font-light italic text-caramel">exploring</em>.
+          {t.hero.titlePre}
+          <em className="font-light italic text-caramel">{t.hero.titleEm}</em>.
         </motion.h1>
 
         <motion.p
           {...rise(0.34)}
           className="mt-6 max-w-xl text-base leading-relaxed text-cream/80 sm:text-lg"
         >
-          Roasted in small batches on Afrosiab Street. Poured in a room built
-          for slow mornings, long conversations and curious palates.
+          {t.hero.sub}
         </motion.p>
 
         <motion.div {...rise(0.46)} className="mt-8 flex flex-wrap items-center gap-3">
@@ -79,7 +80,7 @@ export function Hero() {
             className="h-12 rounded-full bg-cream px-7 text-[0.9375rem] font-semibold text-espresso hover:bg-caramel-soft"
           >
             <a href="#coffee" onClick={() => trackEvent("menu_view", { section: "hero-cta" })}>
-              Explore the coffee
+              {t.hero.ctaPrimary}
             </a>
           </Button>
           <Button
@@ -88,7 +89,7 @@ export function Hero() {
             variant="outline"
             className="h-12 rounded-full border-cream/30 bg-transparent px-7 text-[0.9375rem] font-semibold text-cream hover:bg-cream/10 hover:text-cream"
           >
-            <a href="#story">Meet Coffee Nation</a>
+            <a href="#story">{t.hero.ctaSecondary}</a>
           </Button>
         </motion.div>
 
@@ -103,7 +104,8 @@ export function Hero() {
           </span>
           <span className="inline-flex items-center gap-2">
             <Clock className="h-4 w-4 text-caramel" aria-hidden />
-            {openingHours[0].days}: {openingHours[0].time} · Sun {openingHours[1].time}
+            {t.hero.daysMonSat}: {openingHours[0].time} · {t.hero.daysSun}{" "}
+            {openingHours[1].time}
           </span>
           <OpenStatusPill tone="dark" />
           <motion.a
@@ -112,7 +114,7 @@ export function Hero() {
             animate={reduce ? undefined : { y: [0, 5, 0] }}
             transition={reduce ? undefined : { repeat: Infinity, duration: 2.4, ease: "easeInOut" }}
           >
-            Scroll for the full story
+            {t.hero.scrollHint}
             <ArrowDown className="h-4 w-4" aria-hidden />
           </motion.a>
         </motion.div>

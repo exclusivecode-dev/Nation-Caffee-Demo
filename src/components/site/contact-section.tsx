@@ -15,25 +15,23 @@ import {
 } from "@/components/site/form-parts";
 import { contact, socials } from "@/content/site";
 import { useContactPrefill } from "@/lib/contact-bus";
+import { trFieldErrors } from "@/content/i18n";
+import { useLang } from "@/lib/lang-context";
 import type { InquiryResponse } from "@/lib/types";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
-const topics = [
-  { value: "general", label: "General" },
-  { value: "wholesale", label: "Wholesale" },
-  { value: "events", label: "Events & masterclasses" },
-  { value: "collaboration", label: "Collaboration" },
-  { value: "shop", label: "Coffee & shop" },
-] as const;
+const topicValues = ["general", "wholesale", "events", "collaboration", "shop"] as const;
 
 /**
- * Contact — general inquiries. Pre-fills itself from anywhere on the page
- * via the contact bus (shop products, learn formats, …) and really sends:
- * POST /api/inquiries → validated → stored → confirmed honestly.
+ * Contact — general inquiries, bilingual. Pre-fills itself from anywhere
+ * on the page via the contact bus (shop products, learn formats, menu
+ * dialogs, …) and really sends: POST /api/inquiries → validated →
+ * stored → confirmed honestly.
  */
 export function ContactSection() {
   const prefill = useContactPrefill();
+  const { t, lang } = useLang();
 
   const [form, setForm] = useState({
     topic: "general",
@@ -90,13 +88,13 @@ export function ContactSection() {
         setDone(true);
         trackEvent("contact_submit", { topic: form.topic });
       } else if (data.fieldErrors) {
-        setFieldErrors(data.fieldErrors);
-        setTopError("A couple of fields need attention — see the marks below.");
+        setFieldErrors(trFieldErrors(data.fieldErrors, lang) ?? {});
+        setTopError(t.forms.topError);
       } else {
-        setTopError(data.error || "Something went wrong. Please try again.");
+        setTopError(data.error || t.forms.genericError);
       }
     } catch {
-      setTopError("Network trouble — your message didn't leave the building. Try again, or call us.");
+      setTopError(t.forms.networkError);
     } finally {
       setPending(false);
     }
@@ -114,14 +112,14 @@ export function ContactSection() {
           <div>
             <SectionHeading
               index="11"
-              kicker="Contact"
+              kicker={t.contact.kicker}
               title={
                 <span id="contact-title">
-                  Write to us.{" "}
-                  <em className="font-light italic text-terracotta">We actually read.</em>
+                  {t.contact.titlePre}
+                  <em className="font-light italic text-terracotta">{t.contact.titleEm}</em>
                 </span>
               }
-              lede="A question about beans, an event idea, a collaboration, or just a thank-you note for the barista — it all lands in the same attentive inbox."
+              lede={t.contact.lede}
             />
 
             <div className="mt-8 space-y-4">
@@ -134,7 +132,7 @@ export function ContactSection() {
                 </span>
                 <span>
                   <span className="block text-sm font-semibold text-espresso">{contact.phoneDisplay}</span>
-                  <span className="block text-xs text-muted-foreground">Faster than any form</span>
+                  <span className="block text-xs text-muted-foreground">{t.visit.faster}</span>
                 </span>
               </a>
               {socials.map((s) => {
@@ -152,7 +150,7 @@ export function ContactSection() {
                     </span>
                     <span>
                       <span className="block text-sm font-semibold text-espresso">{s.handle}</span>
-                      <span className="block text-xs text-muted-foreground">DMs open during opening hours</span>
+                      <span className="block text-xs text-muted-foreground">{t.visit.dmsOpen}</span>
                     </span>
                   </a>
                 );
@@ -165,8 +163,8 @@ export function ContactSection() {
             <div className="rounded-lg border border-sand bg-card p-6 shadow-[0_2px_24px_rgba(33,23,17,0.06)] sm:p-8">
               {done ? (
                 <FormSuccess
-                  title="Message sent."
-                  body="Thank you — it's in our book and we'll reply during opening hours, usually within the day. If it's urgent, the phone is faster."
+                  title={t.contact.successTitle}
+                  body={t.contact.successBody}
                   onReset={() => {
                     setDone(false);
                     setForm({ topic: "general", name: "", email: "", phone: "", message: "", consent: false, website: "" });
@@ -174,19 +172,19 @@ export function ContactSection() {
                 />
               ) : (
                 <form onSubmit={submit} noValidate className="relative">
-                  <Honeypot value={form.website} onChange={(v) => set("website", v)} />
+                  <Honeypot id="c-website" value={form.website} onChange={(v) => set("website", v)} />
 
                   <fieldset>
-                    <legend className="text-sm font-medium text-espresso">What's this about?</legend>
+                    <legend className="text-sm font-medium text-espresso">{t.contact.whatsThis}</legend>
                     <div className="mt-2.5 flex flex-wrap gap-2">
-                      {topics.map((t) => {
-                        const active = form.topic === t.value;
+                      {topicValues.map((v) => {
+                        const active = form.topic === v;
                         return (
                           <button
-                            key={t.value}
+                            key={v}
                             type="button"
                             aria-pressed={active}
-                            onClick={() => set("topic", t.value)}
+                            onClick={() => set("topic", v)}
                             className={cn(
                               "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all",
                               active
@@ -194,7 +192,7 @@ export function ContactSection() {
                                 : "border-sand-deep/50 bg-cream/50 text-espresso/70 hover:border-espresso/40"
                             )}
                           >
-                            {t.label}
+                            {t.contact.topics[v]}
                           </button>
                         );
                       })}
@@ -205,17 +203,17 @@ export function ContactSection() {
                     <div className="grid gap-5 sm:grid-cols-2">
                       <TextField
                         id="c-name"
-                        label="Your name"
+                        label={t.forms.nameLabel}
                         required
                         value={form.name}
                         onChange={(v) => set("name", v)}
                         error={fieldErrors.name}
                         autoComplete="name"
-                        placeholder="How should we address you?"
+                        placeholder={t.forms.namePh}
                       />
                       <TextField
                         id="c-email"
-                        label="Email"
+                        label={t.forms.emailLabel}
                         type="email"
                         required
                         value={form.email}
@@ -228,27 +226,28 @@ export function ContactSection() {
 
                     <TextField
                       id="c-phone"
-                      label="Phone"
+                      label={t.forms.phoneLabel}
                       type="tel"
                       value={form.phone}
                       onChange={(v) => set("phone", v)}
                       error={fieldErrors.phone}
                       autoComplete="tel"
-                      placeholder="+998 … (if you prefer a call back)"
+                      placeholder={t.forms.phonePh}
                     />
 
                     <TextAreaField
                       id="c-message"
-                      label="Message"
+                      label={t.forms.messageLabel}
                       required
                       value={form.message}
                       onChange={(v) => set("message", v)}
                       error={fieldErrors.message}
                       rows={5}
-                      placeholder="Write freely — we read everything."
+                      placeholder={t.forms.messagePh}
                     />
 
                     <ConsentCheckbox
+                      id="c-consent"
                       checked={form.consent}
                       onChange={(v) => set("consent", v)}
                       error={fieldErrors.consent}
@@ -258,10 +257,10 @@ export function ContactSection() {
 
                     <div className="flex flex-wrap items-center gap-4">
                       <SubmitButton pending={pending}>
-                        Send message
+                        {t.contact.sendCta}
                         <ArrowRight className="h-4 w-4" aria-hidden />
                       </SubmitButton>
-                      <p className="text-xs text-muted-foreground">{contact.responseNote}</p>
+                      <p className="text-xs text-muted-foreground">{t.forms.responseNote}</p>
                     </div>
                   </div>
                 </form>

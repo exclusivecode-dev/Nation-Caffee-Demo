@@ -14,7 +14,8 @@ import {
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
-import { navigation, siteSettings, contact } from "@/content/site";
+import { navigation, contact } from "@/content/site";
+import { useLang } from "@/lib/lang-context";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 
@@ -22,6 +23,7 @@ import { trackEvent } from "@/lib/analytics";
  * Sticky navigation: transparent over the dark hero, then settles on a
  * cream surface with a hairline border. Active section is tracked with
  * IntersectionObserver (scroll-spy) — no dead highlights.
+ * Carries the EN/РУ language switcher, fully bilingual.
  */
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -29,6 +31,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
   const pathname = usePathname();
+  const { t, lang, setLang } = useLang();
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, {
     stiffness: 110,
@@ -76,7 +79,7 @@ export function Navbar() {
         <Link
           href="/"
           className="group flex items-baseline gap-2 whitespace-nowrap"
-          aria-label={`${siteSettings.name} — home`}
+          aria-label={`${t.docTitle.split("—")[0].trim()} — home`}
         >
           <span
             className={cn(
@@ -88,7 +91,7 @@ export function Navbar() {
           </span>
           <span
             className={cn(
-              "hidden font-mono text-[0.6rem] uppercase tracking-[0.3em] transition-colors duration-500 sm:inline",
+              "hidden font-mono text-[0.6rem] uppercase tracking-[0.3em] transition-colors duration-500 min-[1536px]:inline",
               solid ? "text-terracotta" : "text-caramel"
             )}
           >
@@ -96,22 +99,26 @@ export function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop nav */}
-        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+        {/* Desktop nav — EN only: RU labels are ~35% wider and the
+            fixed-width container cannot fit them; RU uses the sheet */}
+        <nav
+          aria-label="Primary"
+          className={cn("hidden items-center gap-1", lang === "en" && "min-[1360px]:flex")}
+        >
           {navigation.map((item) => (
             <a
               key={item.id}
               href={`#${item.id}`}
               onClick={() => trackEvent("menu_view", { section: item.id })}
               className={cn(
-                "relative whitespace-nowrap rounded-full px-3 py-2 text-[0.8125rem] font-medium tracking-wide transition-colors duration-300",
+                "relative whitespace-nowrap rounded-full px-2.5 py-2 text-[0.8125rem] font-medium tracking-wide transition-colors duration-300",
                 solid
                   ? "text-espresso/75 hover:bg-sand/60 hover:text-espresso"
                   : "text-cream/80 hover:bg-cream/10 hover:text-cream",
                 active === item.id && (solid ? "text-espresso" : "text-cream")
               )}
             >
-              {item.label}
+              {t.nav.labels[item.id]}
               {active === item.id && (
                 <motion.span
                   layoutId="nav-dot"
@@ -127,6 +134,13 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageSwitcher
+            lang={lang}
+            setLang={setLang}
+            solid={solid}
+            className="hidden sm:flex"
+          />
+
           <a
             href={contact.phoneHref}
             className={cn(
@@ -135,7 +149,7 @@ export function Navbar() {
                 ? "border-sand-deep/60 text-espresso hover:bg-sand/60"
                 : "border-cream/25 text-cream hover:bg-cream/10"
             )}
-            aria-label={`Call ${siteSettings.name} at ${contact.phoneDisplay}`}
+            aria-label={t.nav.callAria(contact.phoneDisplay)}
           >
             <Phone className="h-4 w-4" aria-hidden />
           </a>
@@ -148,7 +162,7 @@ export function Navbar() {
                 : "bg-cream text-espresso hover:bg-caramel-soft"
             )}
           >
-            <a href="#visit">Plan a visit</a>
+            <a href="#visit">{t.nav.planVisit}</a>
           </Button>
 
           {/* Mobile trigger */}
@@ -157,9 +171,10 @@ export function Navbar() {
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Open menu"
+                aria-label={t.nav.menuOpenAria}
                 className={cn(
-                  "h-10 w-10 rounded-full lg:hidden",
+                  "h-10 w-10 rounded-full",
+                  lang === "en" && "min-[1360px]:hidden",
                   solid
                     ? "border-sand-deep/60 text-espresso hover:bg-sand/60"
                     : "border-cream/25 bg-transparent text-cream hover:bg-cream/10 hover:text-cream"
@@ -173,10 +188,20 @@ export function Navbar() {
               className="flex w-full max-w-sm flex-col border-sand bg-cream p-0"
             >
               <SheetHeader className="border-b border-sand px-6 py-5 text-left">
-                <SheetTitle className="font-display text-xl text-espresso">
-                  Coffee Nation
-                </SheetTitle>
-                <p className="kicker mt-1 text-terracotta">Tashkent · Est. craft</p>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <SheetTitle className="font-display text-xl text-espresso">
+                      Coffee Nation
+                    </SheetTitle>
+                    <p className="kicker mt-1 text-terracotta">{t.nav.sheetTagline}</p>
+                  </div>
+                  <LanguageSwitcher
+                    lang={lang}
+                    setLang={setLang}
+                    solid
+                    className="flex"
+                  />
+                </div>
               </SheetHeader>
               <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-6 py-4">
                 <ul className="space-y-1">
@@ -191,7 +216,7 @@ export function Navbar() {
                             {String(i + 1).padStart(2, "0")}
                           </span>
                           <span className="font-display text-2xl text-espresso">
-                            {item.label}
+                            {t.nav.labels[item.id]}
                           </span>
                         </a>
                       </SheetClose>
@@ -202,11 +227,11 @@ export function Navbar() {
               <div className="border-t border-sand px-6 py-5">
                 <Button asChild className="h-11 w-full rounded-full bg-espresso text-cream hover:bg-roast">
                   <a href="#visit" onClick={() => setOpen(false)}>
-                    Plan a visit
+                    {t.nav.planVisit}
                   </a>
                 </Button>
                 <p className="mt-4 text-center text-sm text-muted-foreground">
-                  {contact.phoneDisplay} · Afrosiab 14/1
+                  {contact.phoneDisplay} · {t.nav.phoneNote}
                 </p>
               </div>
             </SheetContent>
@@ -221,5 +246,61 @@ export function Navbar() {
         style={reduce ? undefined : { scaleX: progress }}
       />
     </header>
+  );
+}
+
+/**
+ * EN / РУ segmented switcher. Two real buttons (not a select) so the
+ * current language is always visible and one tap switches.
+ */
+function LanguageSwitcher({
+  lang,
+  setLang,
+  solid,
+  className,
+}: {
+  lang: string;
+  setLang: (l: "en" | "ru") => void;
+  solid: boolean;
+  className?: string;
+}) {
+  const { t } = useLang();
+  return (
+    <div
+      role="group"
+      aria-label={t.langSwitch.label}
+      className={cn(
+        "rounded-full border p-0.5",
+        solid ? "border-sand-deep/60 bg-cream/60" : "border-cream/25 bg-cream/5",
+        className
+      )}
+    >
+      {(["en", "ru"] as const).map((l) => {
+        const active = lang === l;
+        return (
+          <button
+            key={l}
+            type="button"
+            aria-pressed={active}
+            onClick={() => {
+              setLang(l);
+              trackEvent("language_switch", { lang: l });
+            }}
+            className={cn(
+              "rounded-full px-2 py-1 font-mono text-[0.625rem] uppercase tracking-[0.1em] transition-all duration-300",
+              active
+                ? solid
+                  ? "bg-espresso text-cream"
+                  : "bg-cream text-espresso"
+                : solid
+                  ? "text-espresso/55 hover:text-espresso"
+                  : "text-cream/60 hover:text-cream"
+            )}
+          >
+            {t.langSwitch[l]}
+          </button>
+        );
+      })}
+    </div>
   );
 }

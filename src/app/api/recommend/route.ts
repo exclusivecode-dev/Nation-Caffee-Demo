@@ -5,6 +5,8 @@
  */
 import { NextResponse } from "next/server";
 import { drinks } from "@/content/drinks";
+import { ruDrinks } from "@/content/i18n-ru-content";
+import { localize, type Lang } from "@/content/i18n";
 import { recommendDrinks } from "@/lib/recommendation-engine";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { formatZodErrors, recommendationRequestSchema } from "@/lib/schemas";
@@ -40,8 +42,12 @@ export async function POST(request: Request) {
     );
   }
 
-  // 4. Score and round to 2 decimals for a stable wire format.
-  const recommendations = recommendDrinks(parsed.data, drinks).map((rec) => ({
+  // 4. Localize the dataset (RU names/taglines) when asked, then score and
+  //    round to 2 decimals for a stable wire format. The math is identical
+  //    in both languages — only copy changes.
+  const lang: Lang = parsed.data.lang ?? "en";
+  const dataset = localize(lang, drinks, ruDrinks);
+  const recommendations = recommendDrinks(parsed.data, dataset, lang).map((rec) => ({
     drink: rec.drink,
     score: Math.round(rec.score * 100) / 100,
     reasons: rec.reasons,

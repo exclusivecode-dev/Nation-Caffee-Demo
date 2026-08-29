@@ -5,19 +5,25 @@ import { ArrowRight, CalendarClock, Users, Timer, BarChart3 } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/site/motion";
-import { learnFormats, learnIntro, learnCta } from "@/content/learn";
+import { learnFormats } from "@/content/learn";
+import { ruLearnFormats } from "@/content/i18n-ru-content";
+import { localize } from "@/content/i18n";
+import { useLang } from "@/lib/lang-context";
 import { images } from "@/content/images";
 import { prefillContact } from "@/lib/contact-bus";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 /**
- * Learn — education formats (real), not dated events (unknown).
+ * Learn — education formats (real), not dated events (unknown). Bilingual.
  * The card grid is designed so actual dated events can be dropped in
  * later: every card already renders date/spots slots — they simply say
  * "announced on Instagram" until real dates exist.
  */
 export function LearnSection() {
+  const { t, lang } = useLang();
+  const formats = localize(lang, learnFormats, ruLearnFormats);
+
   return (
     <section
       id="learn"
@@ -28,15 +34,15 @@ export function LearnSection() {
         <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-end">
           <SectionHeading
             index="07"
-            kicker="Learn"
+            kicker={t.learn.kicker}
             tone="dark"
             title={
               <span id="learn-title">
-                Coffee is a skill.{" "}
-                <em className="font-light italic text-caramel">Borrow ours.</em>
+                {t.learn.titlePre}
+                <em className="font-light italic text-caramel">{t.learn.titleEm}</em>
               </span>
             }
-            lede={learnIntro}
+            lede={t.learn.intro}
           />
           <Reveal className="img-frame aspect-[16/9] shadow-[0_20px_60px_rgba(0,0,0,0.4)]">
             <Image
@@ -52,7 +58,7 @@ export function LearnSection() {
         </div>
 
         <StaggerGroup className="mt-14 grid gap-4 md:grid-cols-2">
-          {learnFormats.map((f) => (
+          {formats.map((f) => (
             <StaggerItem
               key={f.id}
               className="group flex flex-col rounded-lg border border-cream/12 bg-espresso-soft/60 p-6 transition-colors duration-500 hover:border-caramel/40 sm:p-7"
@@ -69,14 +75,14 @@ export function LearnSection() {
                         : "bg-sage/30 text-cream/90"
                   )}
                 >
-                  {f.difficulty}
+                  {t.learn.difficulties[f.difficulty]}
                 </span>
               </div>
 
               <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-cream/60">
                 <span className="inline-flex items-center gap-1.5">
                   <Users className="h-3.5 w-3.5 text-caramel" aria-hidden />
-                  {f.audience === "curious" ? "For the curious" : f.audience === "home barista" ? "Home baristas" : "Professionals"}
+                  {t.learn.audiences[f.audience]}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Timer className="h-3.5 w-3.5 text-caramel" aria-hidden />
@@ -91,12 +97,12 @@ export function LearnSection() {
               <p className="mt-4 text-sm leading-relaxed text-cream/70">{f.description}</p>
 
               <ul className="mt-4 flex flex-wrap gap-2">
-                {f.topics.map((t) => (
+                {f.topics.map((topic) => (
                   <li
-                    key={t}
+                    key={topic}
                     className="rounded-full border border-cream/12 px-2.5 py-1 text-[0.6875rem] text-cream/70"
                   >
-                    {t}
+                    {topic}
                   </li>
                 ))}
               </ul>
@@ -104,7 +110,7 @@ export function LearnSection() {
               {/* Event slots — intentionally honest until real dates exist */}
               <div className="mt-6 flex items-center gap-2 rounded-md border border-dashed border-cream/15 px-3 py-2.5 text-xs text-cream/55">
                 <CalendarClock className="h-4 w-4 shrink-0 text-caramel/80" aria-hidden />
-                <span>Next dates: announced on Instagram — spots are limited per group.</span>
+                <span>{t.learn.eventSlot}</span>
               </div>
 
               <Button
@@ -113,12 +119,12 @@ export function LearnSection() {
                   trackEvent("wholesale_inquiry", { source: `learn-${f.id}` });
                   prefillContact({
                     topic: "events",
-                    message: `Hello! I'd like to know about the next "${f.title}" masterclass — dates, spots and price, please.`,
+                    message: t.learn.askMessage(f.title),
                   });
                 }}
                 className="mt-5 h-10 w-full rounded-full border-cream/25 bg-transparent text-sm font-semibold text-cream hover:bg-caramel hover:border-caramel hover:text-espresso"
               >
-                Ask about dates
+                {t.learn.askDates}
                 <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
               </Button>
             </StaggerItem>
@@ -126,7 +132,7 @@ export function LearnSection() {
         </StaggerGroup>
 
         <Reveal className="mt-8">
-          <p className="text-sm text-cream/60">{learnCta}</p>
+          <p className="text-sm text-cream/60">{t.learn.cta}</p>
         </Reveal>
       </div>
     </section>

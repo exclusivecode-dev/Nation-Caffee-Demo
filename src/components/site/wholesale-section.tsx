@@ -4,12 +4,10 @@ import { useState } from "react";
 import { Bean, Cog, GraduationCap, LifeBuoy, Wrench, ArrowRight, Building2 } from "lucide-react";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/site/motion";
-import {
-  wholesaleOffers,
-  wholesaleAudiences,
-  wholesaleSteps,
-  wholesaleIntro,
-} from "@/content/wholesale";
+import { wholesaleOffers, wholesaleSteps } from "@/content/wholesale";
+import { ruWholesaleOffers, ruWholesaleSteps } from "@/content/i18n-ru-content";
+import { localize, trFieldErrors, trError } from "@/content/i18n";
+import { useLang } from "@/lib/lang-context";
 import {
   TextField,
   TextAreaField,
@@ -31,31 +29,16 @@ const offerIcons = {
   support: LifeBuoy,
 } as const;
 
-const businessTypes = [
-  { value: "cafe", label: "Café / coffee shop" },
-  { value: "restaurant", label: "Restaurant" },
-  { value: "office", label: "Office" },
-  { value: "hotel", label: "Hotel / hospitality" },
-  { value: "other", label: "Something else" },
-] as const;
-
-const volumes = [
-  { value: "under-10kg", label: "Under 10 kg / month" },
-  { value: "10-50kg", label: "10 – 50 kg / month" },
-  { value: "50-100kg", label: "50 – 100 kg / month" },
-  { value: "over-100kg", label: "Over 100 kg / month" },
-  { value: "not-sure", label: "Not sure yet" },
-] as const;
-
-const interests = [
-  { value: "beans", label: "Beans" },
-  { value: "grinding", label: "Grinding" },
-  { value: "equipment", label: "Equipment" },
-  { value: "training", label: "Training" },
-  { value: "barista-support", label: "Barista support" },
-] as const;
+const businessTypeValues = ["cafe", "restaurant", "office", "hotel", "other"] as const;
+const volumeValues = ["under-10kg", "10-50kg", "50-100kg", "over-100kg", "not-sure"] as const;
+const interestValues = ["beans", "grinding", "equipment", "training", "barista-support"] as const;
 
 export function WholesaleSection() {
+  const { t, lang } = useLang();
+  const offers = localize(lang, wholesaleOffers, ruWholesaleOffers);
+  const steps =
+    lang === "ru" ? ruWholesaleSteps : wholesaleSteps.map((s) => ({ ...s }));
+
   const [form, setForm] = useState({
     name: "",
     businessName: "",
@@ -115,13 +98,13 @@ export function WholesaleSection() {
         setDone(true);
         trackEvent("wholesale_inquiry", { source: "wholesale-form" });
       } else if (data.fieldErrors) {
-        setFieldErrors(data.fieldErrors);
-        setTopError("A couple of fields need attention — see the marks below.");
+        setFieldErrors(trFieldErrors(data.fieldErrors, lang) ?? {});
+        setTopError(t.forms.topError);
       } else {
-        setTopError(data.error || "Something went wrong. Please try again.");
+        setTopError(data.error ? trError(data.error, lang) : t.forms.genericError);
       }
     } catch {
-      setTopError("Network trouble — your message didn't leave the building. Try again, or call us.");
+      setTopError(t.forms.networkError);
     } finally {
       setPending(false);
     }
@@ -136,19 +119,20 @@ export function WholesaleSection() {
       <div className="container-x">
         <SectionHeading
           index="08"
-          kicker="Wholesale"
+          kicker={t.wholesale.kicker}
           title={
             <span id="wholesale-title">
-              Your counter,{" "}
-              <em className="font-light italic text-terracotta">our roast</em>.
+              {t.wholesale.titlePre}
+              <em className="font-light italic text-terracotta">{t.wholesale.titleEm}</em>
+              {t.wholesale.titlePost}
             </span>
           }
-          lede={wholesaleIntro}
+          lede={t.wholesale.intro}
         />
 
         {/* Audiences */}
         <Reveal className="mt-6 flex flex-wrap gap-2">
-          {wholesaleAudiences.map((a) => (
+          {t.wholesale.audiences.map((a) => (
             <span
               key={a}
               className="inline-flex items-center gap-1.5 rounded-full border border-sand-deep/50 bg-card px-3.5 py-1.5 text-xs font-medium text-espresso/80"
@@ -161,8 +145,8 @@ export function WholesaleSection() {
 
         {/* Offers */}
         <StaggerGroup className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {wholesaleOffers.map((o) => {
-            const Icon = offerIcons[o.icon];
+          {offers.map((o) => {
+            const Icon = offerIcons[o.icon as keyof typeof offerIcons];
             return (
               <StaggerItem
                 key={o.id}
@@ -180,12 +164,14 @@ export function WholesaleSection() {
         <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
           {/* Steps */}
           <div>
-            <p className="kicker text-terracotta">How it works</p>
+            <p className="kicker text-terracotta">{t.wholesale.howItWorks}</p>
             <ol className="mt-6 space-y-8">
-              {wholesaleSteps.map((s) => (
-                <Reveal key={s.step}>
+              {steps.map((s, i) => (
+                <Reveal key={s.title}>
                   <li className="relative flex gap-5">
-                    <span className="font-display text-3xl text-caramel/70">{s.step}</span>
+                    <span className="font-display text-3xl text-caramel/70">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
                     <div>
                       <h3 className="font-display text-xl text-espresso">{s.title}</h3>
                       <p className="mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">
@@ -198,10 +184,8 @@ export function WholesaleSection() {
             </ol>
 
             <Reveal delay={0.1} className="mt-10 rounded-lg bg-espresso p-6 text-cream">
-              <p className="font-display text-lg italic">“We answer during opening hours.”</p>
-              <p className="mt-2 text-sm text-cream/70">
-                Urgent? Call the bar directly — a human picks up, not a menu.
-              </p>
+              <p className="font-display text-lg italic">{t.wholesale.quote}</p>
+              <p className="mt-2 text-sm text-cream/70">{t.wholesale.quoteSub}</p>
             </Reveal>
           </div>
 
@@ -210,8 +194,8 @@ export function WholesaleSection() {
             <div className="rounded-lg border border-sand bg-card p-6 shadow-[0_2px_24px_rgba(33,23,17,0.06)] sm:p-8">
               {done ? (
                 <FormSuccess
-                  title="Inquiry received."
-                  body="Thank you — it's in our book. Expect a reply during opening hours, usually within the day. Want to speed things up? Call the bar directly."
+                  title={t.wholesale.successTitle}
+                  body={t.wholesale.successBody}
                   onReset={() => {
                     setDone(false);
                     setForm({
@@ -230,38 +214,38 @@ export function WholesaleSection() {
                 />
               ) : (
                 <form onSubmit={submit} noValidate>
-                  <p className="kicker text-terracotta">Wholesale inquiry</p>
-                  <h3 className="display-3 mt-2 text-espresso">Tell us about your business.</h3>
+                  <p className="kicker text-terracotta">{t.wholesale.formKicker}</p>
+                  <h3 className="display-3 mt-2 text-espresso">{t.wholesale.formTitle}</h3>
 
                   <div className="relative mt-6 space-y-5">
-                    <Honeypot value={form.website} onChange={(v) => set("website", v)} />
+                    <Honeypot id="w-website" value={form.website} onChange={(v) => set("website", v)} />
 
                     <div className="grid gap-5 sm:grid-cols-2">
                       <TextField
                         id="w-name"
-                        label="Your name"
+                        label={t.forms.nameLabel}
                         required
                         value={form.name}
                         onChange={(v) => set("name", v)}
                         error={fieldErrors.name}
                         autoComplete="name"
-                        placeholder="Marat"
+                        placeholder={t.forms.namePhShort}
                       />
                       <TextField
                         id="w-business"
-                        label="Business name"
+                        label={t.forms.businessNameLabel}
                         required
                         value={form.businessName}
                         onChange={(v) => set("businessName", v)}
                         error={fieldErrors.businessName}
-                        placeholder="Café on the corner"
+                        placeholder={t.forms.businessNamePh}
                       />
                     </div>
 
                     <div className="grid gap-5 sm:grid-cols-2">
                       <div className="space-y-1.5">
                         <label className="text-sm font-medium text-espresso" htmlFor="w-type">
-                          Business type<span className="ml-1 text-terracotta" aria-hidden>*</span>
+                          {t.wholesale.businessLabel}<span className="ml-1 text-terracotta" aria-hidden>*</span>
                         </label>
                         <Select
                           value={form.businessType}
@@ -271,12 +255,12 @@ export function WholesaleSection() {
                             id="w-type"
                             className="h-11 rounded-md border-sand-deep/50 bg-cream/60 data-[placeholder]:text-muted-foreground"
                           >
-                            <SelectValue placeholder="Choose one" />
+                            <SelectValue placeholder={t.wholesale.typePlaceholder} />
                           </SelectTrigger>
                           <SelectContent className="border-sand bg-cream">
-                            {businessTypes.map((t) => (
-                              <SelectItem key={t.value} value={t.value}>
-                                {t.label}
+                            {businessTypeValues.map((v) => (
+                              <SelectItem key={v} value={v}>
+                                {t.wholesale.businessTypes[v]}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -290,7 +274,7 @@ export function WholesaleSection() {
 
                       <div className="space-y-1.5">
                         <label className="text-sm font-medium text-espresso" htmlFor="w-volume">
-                          Expected volume
+                          {t.wholesale.volumeLabel}
                         </label>
                         <Select
                           value={form.estimatedMonthlyVolume}
@@ -300,12 +284,12 @@ export function WholesaleSection() {
                             id="w-volume"
                             className="h-11 rounded-md border-sand-deep/50 bg-cream/60 data-[placeholder]:text-muted-foreground"
                           >
-                            <SelectValue placeholder="Roughly how much coffee?" />
+                            <SelectValue placeholder={t.wholesale.volumePlaceholder} />
                           </SelectTrigger>
                           <SelectContent className="border-sand bg-cream">
-                            {volumes.map((t) => (
-                              <SelectItem key={t.value} value={t.value}>
-                                {t.label}
+                            {volumeValues.map((v) => (
+                              <SelectItem key={v} value={v}>
+                                {t.wholesale.volumes[v]}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -315,24 +299,24 @@ export function WholesaleSection() {
 
                     <fieldset>
                       <legend className="text-sm font-medium text-espresso">
-                        What are you interested in?
+                        {t.wholesale.interestsQuestion}
                       </legend>
                       <div className="mt-2.5 flex flex-wrap gap-2">
-                        {interests.map((i) => {
-                          const active = form.interests.includes(i.value);
+                        {interestValues.map((v) => {
+                          const active = form.interests.includes(v);
                           return (
                             <button
-                              key={i.value}
+                              key={v}
                               type="button"
                               aria-pressed={active}
-                              onClick={() => toggleInterest(i.value)}
+                              onClick={() => toggleInterest(v)}
                               className={
                                 active
                                   ? "rounded-full border border-espresso bg-espresso px-3.5 py-1.5 text-xs font-medium text-cream"
                                   : "rounded-full border border-sand-deep/50 bg-cream/50 px-3.5 py-1.5 text-xs font-medium text-espresso/70 hover:border-espresso/40"
                               }
                             >
-                              {i.label}
+                              {t.wholesale.interests[v]}
                             </button>
                           );
                         })}
@@ -342,39 +326,40 @@ export function WholesaleSection() {
                     <div className="grid gap-5 sm:grid-cols-2">
                       <TextField
                         id="w-email"
-                        label="Email"
+                        label={t.forms.emailLabel}
                         type="email"
                         required
                         value={form.email}
                         onChange={(v) => set("email", v)}
                         error={fieldErrors.email}
                         autoComplete="email"
-                        placeholder="you@business.uz"
+                        placeholder={t.forms.businessEmailPh}
                       />
                       <TextField
                         id="w-phone"
-                        label="Phone"
+                        label={t.forms.phoneLabel}
                         type="tel"
                         value={form.phone}
                         onChange={(v) => set("phone", v)}
                         error={fieldErrors.phone}
                         autoComplete="tel"
-                        placeholder="+998 …"
+                        placeholder={t.forms.phonePhShort}
                       />
                     </div>
 
                     <TextAreaField
                       id="w-message"
-                      label="About your setup"
+                      label={t.wholesale.aboutSetupLabel}
                       required
                       value={form.message}
                       onChange={(v) => set("message", v)}
                       error={fieldErrors.message}
                       rows={4}
-                      placeholder="Your machine(s), how many cups a day, what you pour now — anything helps."
+                      placeholder={t.wholesale.aboutSetupPh}
                     />
 
                     <ConsentCheckbox
+                      id="w-consent"
                       checked={form.consent}
                       onChange={(v) => set("consent", v)}
                       error={fieldErrors.consent}
@@ -384,12 +369,10 @@ export function WholesaleSection() {
 
                     <div className="flex flex-wrap items-center gap-4">
                       <SubmitButton pending={pending}>
-                        Send inquiry
+                        {t.wholesale.sendCta}
                         <ArrowRight className="h-4 w-4" aria-hidden />
                       </SubmitButton>
-                      <p className="text-xs text-muted-foreground">
-                        Straight to the roastery&apos;s inbox — no call centers involved.
-                      </p>
+                      <p className="text-xs text-muted-foreground">{t.wholesale.directNote}</p>
                     </div>
                   </div>
                 </form>

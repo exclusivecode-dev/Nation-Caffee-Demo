@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import { Fraunces, Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { siteSettings, contact, location, openingHours, socials } from "@/content/site";
@@ -12,15 +12,27 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
+/**
+ * Fraunces has no Cyrillic — the RU edition swaps its display serif to
+ * Playfair Display (full Cyrillic + italic), the closest editorial match.
+ * Wired via `html[lang="ru"]` in globals.css.
+ */
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin", "cyrillic"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   display: "swap",
 });
 
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   display: "swap",
 });
 
@@ -45,7 +57,8 @@ export const metadata: Metadata = {
     siteName: siteSettings.name,
     locale: "en_US",
     type: "website",
-    images: [{ url: "/images/hero.jpg", width: 1344, height: 768, alt: siteSettings.tagline }],
+    // og:image and twitter:image are provided by the file-based
+    // opengraph-image.jpg / twitter-image.jpg conventions.
   },
   twitter: {
     card: "summary_large_image",
@@ -110,7 +123,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${fraunces.variable} ${inter.variable} ${jetbrains.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${fraunces.variable} ${playfair.variable} ${inter.variable} ${jetbrains.variable}`}>
       <body
         className="font-sans antialiased bg-background text-foreground"
       >

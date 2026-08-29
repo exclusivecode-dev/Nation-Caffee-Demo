@@ -6,13 +6,25 @@ import { SectionHeading } from "@/components/site/section-heading";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/site/motion";
 import { images } from "@/content/images";
 import { siteSettings } from "@/content/site";
+import { useLang } from "@/lib/lang-context";
 
 /**
  * The Space — sell the feeling of the room, not the furniture.
- * Editorial collage + four mood notes. All imagery is concept imagery
- * awaiting the client's own photography (disclosed in the footer dialog).
+ * Editorial collage + four mood notes, bilingual. The quote is the
+ * brand's own Instagram self-description (RU original, shown in the
+ * site's active language). All imagery is concept imagery awaiting the
+ * client's own photography (disclosed in the footer dialog).
  */
 export function SpaceSection() {
+  const { t, lang } = useLang();
+
+  const quote =
+    lang === "ru"
+      ? "«Твоё идеальное место для экспериментов и наслаждения кофе»"
+      : `“${siteSettings.brandSelfDescription}”`;
+
+  const moodIcons = [BookOpen, Laptop, Leaf, HeartHandshake];
+
   return (
     <section
       id="space"
@@ -22,14 +34,15 @@ export function SpaceSection() {
       <div className="container-x">
         <SectionHeading
           index="05"
-          kicker="The Space"
+          kicker={t.space.kicker}
           title={
             <span id="space-title">
-              A room that lets you{" "}
-              <em className="font-light italic text-terracotta">stay</em>.
+              {t.space.titlePre}
+              <em className="font-light italic text-terracotta">{t.space.titleEm}</em>
+              {t.space.titlePost}
             </span>
           }
-          lede="Wooden tables under big light, bookshelves that actually get read, plants that clearly belong to someone. People come to drink well — and stay to think, talk, study or do absolutely nothing."
+          lede={t.space.lede}
         />
 
         {/* Collage */}
@@ -81,39 +94,16 @@ export function SpaceSection() {
         <Reveal className="mt-12">
           <blockquote className="mx-auto max-w-3xl text-center">
             <p className="font-display text-2xl italic leading-snug text-espresso sm:text-3xl">
-              “{siteSettings.brandSelfDescription}”
+              {quote}
             </p>
-            <footer className="kicker mt-4 text-terracotta">
-              — how the team describes the place on Instagram
-            </footer>
+            <footer className="kicker mt-4 text-terracotta">{t.space.quoteSource}</footer>
           </blockquote>
         </Reveal>
 
         {/* Mood notes */}
         <StaggerGroup className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              icon: BookOpen,
-              title: "Read something",
-              body: "Shelves of books by the wall — bring yours back, swap one, or lose an afternoon in someone else's.",
-            },
-            {
-              icon: Laptop,
-              title: "Work calmly",
-              body: "Tables that welcome laptops, sockets within reach, and coffee refills that understand deadlines.",
-            },
-            {
-              icon: Leaf,
-              title: "Sit with plants",
-              body: "Greenery everywhere the light lands. It changes the acoustics of a room, honestly.",
-            },
-            {
-              icon: HeartHandshake,
-              title: "Talk to strangers",
-              body: "The counter is close to the tables. Coffee questions get real answers, and answers become conversations.",
-            },
-          ].map((n) => {
-            const Icon = n.icon;
+          {t.space.moods.map((n, i) => {
+            const Icon = moodIcons[i] ?? BookOpen;
             return (
               <StaggerItem
                 key={n.title}

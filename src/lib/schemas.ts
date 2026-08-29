@@ -124,6 +124,8 @@ export const recommendationRequestSchema = z.object({
   brew: z.enum(BREW_KEYS, { message: "Pick a brew method" }),
   milkOk: z.boolean({ message: "milkOk must be true or false" }),
   coldOk: z.boolean({ message: "coldOk must be true or false" }),
+  /** Response language for reason copy — defaults to "en". */
+  lang: z.enum(["en", "ru"]).optional(),
 });
 
 // ---------- Inferred types ----------

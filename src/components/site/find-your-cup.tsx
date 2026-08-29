@@ -23,13 +23,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/site/section-heading";
 import type { BrewKey, FlavorKey, Recommendation } from "@/lib/types";
+import { useLang } from "@/lib/lang-context";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 
 /**
- * Find Your Cup — a real, working discovery tool.
- * Answers are POSTed to /api/recommend, which scores the actual drink
- * dataset (src/content/drinks.ts) with a transparent matching algorithm.
+ * Find Your Cup — a real, working discovery tool, bilingual end to end.
+ * Answers are POSTed to /api/recommend (with the active language), which
+ * scores the actual drink dataset (src/content/drinks.ts) with a
+ * transparent matching algorithm and returns localized reasons.
  * No fake spinning wheels: the result changes because the math changes.
  */
 
@@ -44,27 +46,44 @@ type Answers = {
 
 const tasteOptions: {
   id: FlavorKey;
-  label: string;
-  hint: string;
   icon: React.ComponentType<{ className?: string; "aria-hidden": boolean | undefined }>;
 }[] = [
-  { id: "chocolate", label: "Rich & chocolatey", hint: "Cocoa, nuts, round body", icon: Coffee },
-  { id: "fruity", label: "Fruity & bright", hint: "Berries, citrus, sparkle", icon: Citrus },
-  { id: "floral", label: "Floral & delicate", hint: "Jasmine, honey, tea-like", icon: Flower2 },
-  { id: "sweet", label: "Sweet & balanced", hint: "Caramel, gentle, easy", icon: Candy },
-  { id: "experimental", label: "Something unusual", hint: "Surprise me, I'm curious", icon: FlaskConical },
+  { id: "chocolate", icon: Coffee },
+  { id: "fruity", icon: Citrus },
+  { id: "floral", icon: Flower2 },
+  { id: "sweet", icon: Candy },
+  { id: "experimental", icon: FlaskConical },
 ];
 
-const brewOptions: { id: BrewKey; label: string; hint: string }[] = [
-  { id: "espresso", label: "Espresso-based", hint: "Machine at the counter" },
-  { id: "filter", label: "Filter / batch", hint: "Brewed by the pot" },
-  { id: "frenchpress", label: "French press", hint: "Immersed & full-bodied" },
-  { id: "pourover", label: "Pour over", hint: "One slow cup" },
-  { id: "any", label: "Doesn't matter", hint: "Taste decides, not method" },
+const brewOptions: { id: BrewKey }[] = [
+  { id: "espresso" },
+  { id: "filter" },
+  { id: "frenchpress" },
+  { id: "pourover" },
+  { id: "any" },
 ];
+
+/** Legacy clipboard path for environments where the async API is blocked. */
+function legacyCopy(text: string): boolean {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 export function FindYourCup() {
   const reduce = useReducedMotion();
+  const { t, lang } = useLang();
 
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({
@@ -98,6 +117,7 @@ export function FindYourCup() {
           brew: answers.brew,
           milkOk: answers.milkOk ?? true,
           coldOk: answers.coldOk ?? true,
+          lang,
         }),
       });
       const data = await res.json();
@@ -107,15 +127,14 @@ export function FindYourCup() {
         taste: answers.taste ?? "",
         brew: answers.brew ?? "",
         top: data.recommendations?.[0]?.drink?.id ?? "",
+        lang,
       });
     } catch {
-      setError(
-        "The taste engine didn't answer. Check your connection and try again — or just ask at the bar, we love this game."
-      );
+      setError(t.fyc.error);
     } finally {
       setLoading(false);
     }
-  }, [answers]);
+  }, [answers, lang, t]);
 
   const reset = () => {
     setStep(0);
@@ -133,20 +152,17 @@ export function FindYourCup() {
       .slice(1)
       .map((r) => r.drink.name)
       .join(", ");
-    const text = [
-      `My Coffee Nation match: ${top.name} — ${top.tagline}.`,
-      alternates ? `Also worth trying: ${alternates}.` : "",
-      `Find yours at Coffee Nation, Afrosiab 14/1, Tashkent ☕`,
-    ]
-      .filter(Boolean)
-      .join(" ");
+    const text = t.fyc.copyText(top.name, top.tagline, alternates);
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
     } catch {
-      setCopied(false);
+      // Clipboard API can be unavailable (headless, permissions) —
+      // fall back to the classic hidden-textarea copy path.
+      const ok = legacyCopy(text);
+      setCopied(ok);
     }
+    window.setTimeout(() => setCopied(false), 2200);
   };
 
   const setA = <K extends keyof Answers>(key: K, value: Answers[K]) => {
@@ -166,21 +182,18 @@ export function FindYourCup() {
           <div>
             <SectionHeading
               index="02"
-              kicker="Find your cup"
+              kicker={t.fyc.kicker}
               title={
                 <span id="fyc-title">
-                  Not sure? Let the bar{" "}
-                  <em className="font-light italic text-terracotta">read you</em>.
+                  {t.fyc.titlePre}
+                  <em className="font-light italic text-terracotta">{t.fyc.titleEm}</em>
+                  {t.fyc.titlePost}
                 </span>
               }
-              lede="Three small questions. Our engine matches your answers against the actual menu — the same way a barista would steer you after one look at your face."
+              lede={t.fyc.lede}
             />
             <ul className="mt-8 space-y-3 text-sm text-muted-foreground">
-              {[
-                "Built on the real menu, not a marketing gimmick",
-                "Honest about intensity, milk and temperature",
-                "Every answer stays in your browser session only",
-              ].map((line) => (
+              {t.fyc.bullets.map((line) => (
                 <li key={line} className="flex items-start gap-2.5">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-sage" aria-hidden />
                   {line}
@@ -201,14 +214,14 @@ export function FindYourCup() {
                   transition={{ duration: 0.5, ease: EASE }}
                 >
                   <div className="flex items-center justify-between">
-                    <p className="kicker text-terracotta">Your match</p>
+                    <p className="kicker text-terracotta">{t.fyc.yourMatch}</p>
                     <button
                       type="button"
                       onClick={reset}
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-espresso"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden />
-                      Start over
+                      {t.fyc.startOver}
                     </button>
                   </div>
 
@@ -221,7 +234,7 @@ export function FindYourCup() {
                     aria-live="polite"
                   >
                     <p className="font-mono text-[0.625rem] uppercase tracking-[0.22em] text-sage">
-                      Top match · {results[0].score.toFixed(1)} pts
+                      {t.fyc.topMatch(results[0].score.toFixed(1))}
                     </p>
                     <h3 className="display-2 mt-2 text-espresso">{results[0].drink.name}</h3>
                     <p className="mt-1 font-display text-base italic text-terracotta">
@@ -230,13 +243,21 @@ export function FindYourCup() {
 
                     <div className="mt-4 flex flex-wrap gap-2">
                       <Meta icon={results[0].drink.temperature === "cold" ? Snowflake : ThermometerSun}>
-                        {results[0].drink.temperature === "cold" ? "Cold" : results[0].drink.temperature === "either" ? "Hot or cold" : "Hot"}
+                        {results[0].drink.temperature === "cold"
+                          ? t.fyc.metaTemp.cold
+                          : results[0].drink.temperature === "either"
+                            ? t.fyc.metaTemp.either
+                            : t.fyc.metaTemp.hot}
                       </Meta>
                       <Meta icon={results[0].drink.milk === "with-milk" ? CupSoda : Coffee}>
-                        {results[0].drink.milk === "with-milk" ? "Milk-forward" : results[0].drink.milk === "either" ? "Milk optional" : "No milk needed"}
+                        {results[0].drink.milk === "with-milk"
+                          ? t.fyc.metaMilk.with
+                          : results[0].drink.milk === "either"
+                            ? t.fyc.metaMilk.either
+                            : t.fyc.metaMilk.without}
                       </Meta>
                       <Meta icon={Flame}>
-                        {["Very gentle", "Gentle", "Medium", "Bold", "Intense"][results[0].drink.intensity - 1]}
+                        {t.fyc.intensity[results[0].drink.intensity - 1]}
                       </Meta>
                     </div>
 
@@ -251,10 +272,10 @@ export function FindYourCup() {
 
                     <div className="mt-6 flex flex-wrap gap-3">
                       <Button asChild className="h-10 rounded-full bg-espresso px-5 text-sm font-semibold text-cream hover:bg-roast">
-                        <a href="#visit">Come taste it</a>
+                        <a href="#visit">{t.fyc.comeTaste}</a>
                       </Button>
                       <Button asChild variant="outline" className="h-10 rounded-full border-espresso/25 px-5 text-sm font-semibold text-espresso hover:bg-sand/60">
-                        <a href="#coffee">See the full board</a>
+                        <a href="#coffee">{t.fyc.seeBoard}</a>
                       </Button>
                       <Button
                         type="button"
@@ -267,7 +288,7 @@ export function FindYourCup() {
                         ) : (
                           <Copy className="mr-1.5 h-4 w-4" aria-hidden />
                         )}
-                        {copied ? "Copied — see you at the bar" : "Copy my match"}
+                        {copied ? t.fyc.copied : t.fyc.copyMyMatch}
                       </Button>
                     </div>
                   </motion.article>
@@ -284,7 +305,7 @@ export function FindYourCup() {
                           className="rounded-lg border border-sand bg-cream/60 p-4"
                         >
                           <p className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-muted-foreground">
-                            Also worth trying
+                            {t.fyc.alsoWorth}
                           </p>
                           <p className="mt-1 font-display text-lg text-espresso">{rec.drink.name}</p>
                           <p className="mt-0.5 text-xs italic text-terracotta">{rec.drink.tagline}</p>
@@ -306,8 +327,8 @@ export function FindYourCup() {
                   aria-live="polite"
                 >
                   <Loader2 className="h-8 w-8 animate-spin text-caramel" aria-hidden />
-                  <p className="mt-4 font-display text-xl text-espresso">Reading the roast logs…</p>
-                  <p className="mt-1 text-sm text-muted-foreground">Matching your answers against the menu.</p>
+                  <p className="mt-4 font-display text-xl text-espresso">{t.fyc.loadingTitle}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{t.fyc.loadingSub}</p>
                 </motion.div>
               ) : (
                 <motion.div
@@ -320,7 +341,10 @@ export function FindYourCup() {
                   {/* Progress */}
                   <div className="flex items-center justify-between">
                     <p className="kicker text-terracotta">
-                      Step {String(step + 1).padStart(2, "0")} / {String(totalSteps).padStart(2, "0")}
+                      {t.fyc.stepOf(
+                        String(step + 1).padStart(2, "0"),
+                        String(totalSteps).padStart(2, "0")
+                      )}
                     </p>
                     <div className="flex gap-1.5" aria-hidden>
                       {Array.from({ length: totalSteps }).map((_, i) => (
@@ -337,10 +361,11 @@ export function FindYourCup() {
 
                   {step === 0 && (
                     <>
-                      <h3 className="display-3 mt-4 text-espresso">What should the cup lean towards?</h3>
+                      <h3 className="display-3 mt-4 text-espresso">{t.fyc.tasteQuestion}</h3>
                       <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
                         {tasteOptions.map((opt) => {
                           const Icon = opt.icon;
+                          const copy = t.fyc.tastes[opt.id];
                           const selected = answers.taste === opt.id;
                           return (
                             <button
@@ -363,8 +388,8 @@ export function FindYourCup() {
                                 aria-hidden
                               />
                               <span>
-                                <span className="block text-sm font-semibold text-espresso">{opt.label}</span>
-                                <span className="mt-0.5 block text-xs text-muted-foreground">{opt.hint}</span>
+                                <span className="block text-sm font-semibold text-espresso">{copy.label}</span>
+                                <span className="mt-0.5 block text-xs text-muted-foreground">{copy.hint}</span>
                               </span>
                             </button>
                           );
@@ -375,9 +400,10 @@ export function FindYourCup() {
 
                   {step === 1 && (
                     <>
-                      <h3 className="display-3 mt-4 text-espresso">How do you like it brewed?</h3>
+                      <h3 className="display-3 mt-4 text-espresso">{t.fyc.brewQuestion}</h3>
                       <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
                         {brewOptions.map((opt) => {
+                          const copy = t.fyc.brews[opt.id];
                           const selected = answers.brew === opt.id;
                           return (
                             <button
@@ -392,8 +418,8 @@ export function FindYourCup() {
                                   : "border-sand bg-cream/50 hover:border-espresso/35 hover:bg-sand/40"
                               )}
                             >
-                              <span className="block text-sm font-semibold text-espresso">{opt.label}</span>
-                              <span className="mt-0.5 block text-xs text-muted-foreground">{opt.hint}</span>
+                              <span className="block text-sm font-semibold text-espresso">{copy.label}</span>
+                              <span className="mt-0.5 block text-xs text-muted-foreground">{copy.hint}</span>
                             </button>
                           );
                         })}
@@ -403,20 +429,20 @@ export function FindYourCup() {
 
                   {step === 2 && (
                     <>
-                      <h3 className="display-3 mt-4 text-espresso">Two last things.</h3>
+                      <h3 className="display-3 mt-4 text-espresso">{t.fyc.finalQuestion}</h3>
                       <div className="mt-5 space-y-5">
                         <fieldset>
-                          <legend className="text-sm font-semibold text-espresso">Where do you stand on milk?</legend>
+                          <legend className="text-sm font-semibold text-espresso">{t.fyc.milkQuestion}</legend>
                           <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-                            <Choice label="Yes to milk" active={answers.milkOk === true} onClick={() => setA("milkOk", true)} />
-                            <Choice label="Black, please" active={answers.milkOk === false} onClick={() => setA("milkOk", false)} />
+                            <Choice label={t.fyc.milkYes} active={answers.milkOk === true} onClick={() => setA("milkOk", true)} />
+                            <Choice label={t.fyc.milkNo} active={answers.milkOk === false} onClick={() => setA("milkOk", false)} />
                           </div>
                         </fieldset>
                         <fieldset>
-                          <legend className="text-sm font-semibold text-espresso">Temperature?</legend>
+                          <legend className="text-sm font-semibold text-espresso">{t.fyc.tempQuestion}</legend>
                           <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-                            <Choice label="Hot is fine" active={answers.coldOk === false} onClick={() => setA("coldOk", false)} />
-                            <Choice label="Something cold" active={answers.coldOk === true} onClick={() => setA("coldOk", true)} />
+                            <Choice label={t.fyc.tempHot} active={answers.coldOk === false} onClick={() => setA("coldOk", false)} />
+                            <Choice label={t.fyc.tempCold} active={answers.coldOk === true} onClick={() => setA("coldOk", true)} />
                           </div>
                         </fieldset>
                       </div>
@@ -438,7 +464,7 @@ export function FindYourCup() {
                       className="h-10 rounded-full px-4 text-sm font-medium text-muted-foreground hover:text-espresso"
                     >
                       <ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden />
-                      Back
+                      {t.fyc.back}
                     </Button>
                     {step < totalSteps - 1 ? (
                       <Button
@@ -446,7 +472,7 @@ export function FindYourCup() {
                         disabled={!canContinue}
                         className="h-10 rounded-full bg-espresso px-6 text-sm font-semibold text-cream hover:bg-roast disabled:opacity-40"
                       >
-                        Continue
+                        {t.fyc.continue}
                         <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
                       </Button>
                     ) : (
@@ -455,7 +481,7 @@ export function FindYourCup() {
                         disabled={!canContinue}
                         className="h-10 rounded-full bg-terracotta px-6 text-sm font-semibold text-cream hover:bg-terracotta/90 disabled:opacity-40"
                       >
-                        Find my cup
+                        {t.fyc.findCta}
                         <FlaskConical className="ml-1.5 h-4 w-4" aria-hidden />
                       </Button>
                     )}
