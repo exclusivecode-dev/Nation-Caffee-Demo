@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { MapPin, Phone, Clock, Navigation, Instagram, Facebook, Globe2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Reveal } from "@/components/site/motion";
 import { OpenStatusPill } from "@/components/site/open-status-pill";
 import { openingHours, location, contact, socials } from "@/content/site";
-import { tashkentTime } from "@/lib/cafe-status";
+import { tashkentTime, tashkentDow } from "@/lib/cafe-status";
 import { useLang } from "@/lib/lang-context";
 import { trackEvent } from "@/lib/analytics";
 
@@ -21,6 +22,13 @@ export function VisitSection() {
   const bbox = `${lng - 0.006}%2C${lat - 0.0035}%2C${lng + 0.006}%2C${lat + 0.0035}`;
   const osmSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lng}`;
   const { t } = useLang();
+  // "Today" highlight from the real Tashkent clock — client-only so the
+  // server and client render the same placeholder first.
+  const [todayKey, setTodayKey] = useState<string | null>(null);
+  useEffect(() => {
+    const update = () => setTodayKey(tashkentDow() === 0 ? "Sunday" : "Monday — Saturday");
+    update();
+  }, []);
 
   return (
     <section id="visit" aria-labelledby="visit-title" className="section-pad scroll-mt-20">
@@ -81,12 +89,30 @@ export function VisitSection() {
               <div className="w-full">
                 <h3 className="text-sm font-semibold text-espresso">{t.visit.hoursLabel}</h3>
                 <dl className="mt-2 space-y-1.5">
-                  {openingHours.map((h) => (
-                    <div key={h.days} className="flex items-baseline justify-between gap-4 text-sm">
-                      <dt className="text-muted-foreground">{t.visit.days[h.days]}</dt>
-                      <dd className="font-mono text-[0.8125rem] text-espresso">{h.time}</dd>
-                    </div>
-                  ))}
+                  {openingHours.map((h) => {
+                    const isToday = todayKey === h.days;
+                    return (
+                      <div
+                        key={h.days}
+                        className={cn(
+                          "flex items-baseline justify-between gap-4 rounded-md px-2 py-1.5 text-sm transition-colors duration-500",
+                          isToday ? "-mx-2 bg-sage-soft/60" : ""
+                        )}
+                      >
+                        <dt className={cn("flex items-center gap-2", isToday ? "font-semibold text-espresso" : "text-muted-foreground")}>
+                          {t.visit.days[h.days]}
+                          {isToday && (
+                            <span className="rounded-full bg-sage/15 px-2 py-0.5 font-mono text-[0.5625rem] uppercase tracking-[0.14em] text-sage">
+                              {t.visit.todayChip}
+                            </span>
+                          )}
+                        </dt>
+                        <dd className={cn("font-mono text-[0.8125rem]", isToday ? "font-semibold text-espresso" : "text-espresso/80")}>
+                          {h.time}
+                        </dd>
+                      </div>
+                    );
+                  })}
                 </dl>
                 <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
                   <OpenStatusPill tone="light" />

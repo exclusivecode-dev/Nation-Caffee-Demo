@@ -20,15 +20,17 @@
 export type Lang = "en" | "ru";
 
 /** Literal→primitive widening so `ru` can differ in copy, not in shape. */
-type Widen<T> = T extends string
-  ? string
-  : T extends number
-    ? number
-    : T extends boolean
-      ? boolean
-      : T extends (...args: never[]) => unknown
-        ? T
-        : { -readonly [K in keyof T]: Widen<T[K]> };
+type Widen<T> = T extends readonly unknown[]
+  ? { -readonly [K in keyof T]: Widen<T[K]> }
+  : T extends string
+    ? string
+    : T extends number
+      ? number
+      : T extends boolean
+        ? boolean
+        : T extends (...args: never[]) => unknown
+          ? T
+          : { -readonly [K in keyof T]: Widen<T[K]> };
 
 const en = {
   docTitle: "Coffee Nation — Specialty coffee, roasted in Tashkent",
@@ -141,6 +143,20 @@ const en = {
       askMessage: (name: string) =>
         `Hello! I'd like to ask about "${name}" — current price and availability, please.`,
     },
+    tasteMap: {
+      kicker: "The taste map",
+      title: "Every drink, plotted by character",
+      hint:
+        "Left to right: bright & fruity → rich & chocolatey. Bottom to top: classic → experimental. Bubble size = intensity. Tap a bubble to find the drink on the board.",
+      axisLeft: "Bright",
+      axisRight: "Rich",
+      axisTop: "Experimental",
+      axisBottom: "Classic",
+      legendCold: "Cold",
+      legendHot: "Hot",
+      legendEither: "Hot or cold",
+      findOnBoard: (name: string) => `Show ${name} on the board`,
+    },
   },
 
   fyc: {
@@ -200,6 +216,10 @@ const en = {
     saveMatch: "Save my match",
     savedMatch: "In your tray",
     alsoWorth: "Also worth trying",
+    profileTitle: "Its actual flavor profile",
+    profileHint:
+      "The same numbers the engine matched against — straight from the board dataset.",
+    yourPick: "your pick",
     copyText: (name: string, tagline: string, alternates: string) =>
       [
         `My Coffee Nation match: ${name} — ${tagline}.`,
@@ -334,6 +354,62 @@ const en = {
     lexiconKicker: "Coffee lexicon",
     lexiconTitle: "Words you'll hear at the bar",
     lexiconHint: "Tap a card to flip it",
+    brew: {
+      kicker: "Brew math",
+      title: "Dial in your cup at home",
+      intro:
+        "Industry-standard starting ratios — the same arithmetic the bar dials in with every morning. Weigh, taste, adjust, repeat.",
+      methodLabel: "Method",
+      sliderWater: "Water in the brew",
+      sliderDose: "Coffee in the basket",
+      coffeeOut: "Coffee",
+      waterOut: "Water",
+      yieldOut: "Yield",
+      grindOut: "Grind",
+      timeOut: "Time",
+      tempOut: "Water temp",
+      cupsOut: (n: number) => `≈ ${n} cup${n === 1 ? "" : "s"} (250 ml)`,
+      doubleShot: "≈ 1 double shot",
+      disclaimer:
+        "Generic starting points, not commandments — every bean pulls differently. The bar re-dials its recipes daily.",
+      methods: {
+        "pour-over": {
+          label: "Pour over (V60)",
+          grind: "Medium-fine",
+          time: "3 – 3.5 min",
+          temp: "92 – 96 °C",
+          note: "Bloom with twice the coffee's weight in water, then pour in slow spirals.",
+        },
+        "french-press": {
+          label: "French press",
+          grind: "Coarse",
+          time: "4 min",
+          temp: "92 – 96 °C",
+          note: "Break the crust at four minutes, skim the foam, wait, then pour.",
+        },
+        espresso: {
+          label: "Espresso",
+          grind: "Fine",
+          time: "25 – 30 s",
+          temp: "92 – 94 °C",
+          note: "The 1:2 rule: 18 g in, 36 g out, in under half a minute.",
+        },
+        moka: {
+          label: "Moka pot",
+          grind: "Fine-medium",
+          time: "4 – 5 min",
+          temp: "Just off the boil",
+          note: "Fill to the valve, keep the heat medium, pull it off early.",
+        },
+        "cold-brew": {
+          label: "Cold brew",
+          grind: "Extra coarse",
+          time: "12 – 16 h",
+          temp: "Cold, in the fridge",
+          note: "Steep cold, strain, then dilute 1:1 and pour over ice.",
+        },
+      },
+    },
     audiences: {
       curious: "For the curious",
       "home barista": "Home baristas",
@@ -420,6 +496,7 @@ const en = {
     faster: "Faster than any form",
     dmsOpen: "DMs open during opening hours",
     localTimeLabel: "Local time in Tashkent",
+    todayChip: "Today",
     transitNote: (transit: string) => transit,
   },
 
@@ -651,6 +728,20 @@ const ru: UiStrings = {
       askMessage: (name: string) =>
         `Здравствуйте! Хочу спросить про «${name}» — актуальную цену и наличие, пожалуйста.`,
     },
+    tasteMap: {
+      kicker: "Карта вкуса",
+      title: "Каждый напиток — по характеру",
+      hint:
+        "Слева направо: яркий и фруктовый → насыщенный и шоколадный. Снизу вверх: классика → эксперимент. Размер точки — крепость. Нажмите на точку, чтобы найти напиток на доске.",
+      axisLeft: "Яркий",
+      axisRight: "Насыщенный",
+      axisTop: "Эксперимент",
+      axisBottom: "Классика",
+      legendCold: "Холодный",
+      legendHot: "Горячий",
+      legendEither: "Горячий или холодный",
+      findOnBoard: (name: string) => `Показать «${name}» на доске`,
+    },
   },
 
   fyc: {
@@ -710,6 +801,10 @@ const ru: UiStrings = {
     savedMatch: "На подносе",
     copied: "Скопировано — ждём у стойки",
     alsoWorth: "Ещё стоит попробовать",
+    profileTitle: "Его настоящий вкусовой профиль",
+    profileHint:
+      "Те же числа, с которыми движок сверял ответы — прямо из датасета меню.",
+    yourPick: "ваш выбор",
     copyText: (name: string, tagline: string, alternates: string) =>
       [
         `Моё совпадение в Coffee Nation: ${name} — ${tagline}.`,
@@ -845,6 +940,63 @@ const ru: UiStrings = {
     lexiconKicker: "Кофейный лексикон",
     lexiconTitle: "Слова, которые звучат у барной стойки",
     lexiconHint: "Нажмите на карточку, чтобы перевернуть",
+    brew: {
+      kicker: "Математика заваривания",
+      title: "Настройте чашку дома",
+      intro:
+        "Стандартные стартовые пропорции индустрии — та же арифметика, с которой мы настраиваемся каждое утро. Взвесьте, попробуйте, поправьте, повторите.",
+      methodLabel: "Способ",
+      sliderWater: "Воды на заваривание",
+      sliderDose: "Кофе в корзинке",
+      coffeeOut: "Кофе",
+      waterOut: "Вода",
+      yieldOut: "Выход",
+      grindOut: "Помол",
+      timeOut: "Время",
+      tempOut: "Температура",
+      cupsOut: (n: number) =>
+        n === 1 ? "≈ 1 чашка (250 мл)" : `≈ ${n} чашки (250 мл)`,
+      doubleShot: "≈ 1 двойной шот",
+      disclaimer:
+        "Общие стартовые точки, а не догма — каждое зерно ведёт себя по-своему. Бар перенастраивает рецепты ежедневно.",
+      methods: {
+        "pour-over": {
+          label: "Пуровер (V60)",
+          grind: "Средне-мелкий",
+          time: "3 – 3,5 мин",
+          temp: "92 – 96 °C",
+          note: "Блум водой вдвое больше веса кофе, затем лейте медленными спиралями.",
+        },
+        "french-press": {
+          label: "Френч-пресс",
+          grind: "Крупный",
+          time: "4 мин",
+          temp: "92 – 96 °C",
+          note: "На четвёртой минуте разбейте корку, снимите пену, подождите и наливайте.",
+        },
+        espresso: {
+          label: "Эспрессо",
+          grind: "Мелкий",
+          time: "25 – 30 с",
+          temp: "92 – 94 °C",
+          note: "Правило 1:2 — 18 г входит, 36 г выходит, меньше чем за полминуты.",
+        },
+        moka: {
+          label: "Гейзер",
+          grind: "Мелко-средний",
+          time: "4 – 5 мин",
+          temp: "Едва кипит",
+          note: "Заливайте до клапана, держите средний огонь, снимайте чуть раньше.",
+        },
+        "cold-brew": {
+          label: "Колд брю",
+          grind: "Очень крупный",
+          time: "12 – 16 ч",
+          temp: "Холод, в холодильнике",
+          note: "Настаивайте на холоде, процедите, разбавьте 1:1 и лейте на лёд.",
+        },
+      },
+    },
     audiences: {
       curious: "Для любопытных",
       "home barista": "Домашним бариста",
@@ -931,6 +1083,7 @@ const ru: UiStrings = {
     faster: "Быстрее любой формы",
     dmsOpen: "Директ открыт в часы работы",
     localTimeLabel: "Местное время в Ташкенте",
+    todayChip: "Сегодня",
     transitNote: (transit: string) => transit,
   },
 
@@ -1049,7 +1202,7 @@ const ru: UiStrings = {
   },
 };
 
-export const dictionaries: Record<Lang, UiStrings> = { en, ru };
+export const dictionaries: Record<Lang, UiStrings> = { en: en as UiStrings, ru };
 
 // ────────────────────────────────────────────────────────────────────────
 //  Helpers

@@ -40,6 +40,15 @@ export function tashkentTime(): { hh: string; mm: string } {
   return { hh: String(h).padStart(2, "0"), mm: String(m).padStart(2, "0") };
 }
 
+/**
+ * Today's day-of-week in Tashkent (Date.getDay convention: 0 = Sunday).
+ * Drives the "today" highlight in the Visit hours table. Client-only
+ * call sites keep it hydration-safe.
+ */
+export function tashkentDow(): number {
+  return tashkentNow().dow;
+}
+
 export type GreetingBucket = "morning" | "afternoon" | "evening" | "night";
 
 /**

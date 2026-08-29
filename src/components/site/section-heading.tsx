@@ -3,8 +3,9 @@ import { Reveal } from "@/components/site/motion";
 
 /**
  * Editorial section heading: numbered kicker + display title + optional lede.
- * Used by every section so the rhythm stays consistent. A faint
- * coffee-ring stain sits behind the words — the site's quiet signature.
+ * Used by every section so the rhythm stays consistent. A faint coffee-ring
+ * stain sits behind the words on the right and a giant ghost numeral on
+ * the left — together they are the site's quiet print signature.
  */
 export function SectionHeading({
   index,
@@ -36,6 +37,18 @@ export function SectionHeading({
         className
       )}
     >
+      {index && (
+        <span
+          aria-hidden
+          className={cn(
+            "ghost-numeral",
+            dark && "ghost-numeral-dark",
+            align === "center" && "left-1/2 -translate-x-1/2"
+          )}
+        >
+          {index}
+        </span>
+      )}
       {stain && (
         <svg
           viewBox="0 0 120 120"

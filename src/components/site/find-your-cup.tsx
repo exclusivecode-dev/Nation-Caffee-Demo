@@ -337,6 +337,9 @@ export function FindYourCup() {
                       ))}
                     </ul>
 
+                    {/* the winner's actual flavor vector — same numbers the engine scored */}
+                    <FlavorBars drink={results[0].drink} pickedTaste={answers.taste} />
+
                     <div className="mt-6 flex flex-wrap gap-3">
                       <Button asChild className="h-10 rounded-full bg-espresso px-5 text-sm font-semibold text-cream hover:bg-roast">
                         <a href="#visit">{t.fyc.comeTaste}</a>
@@ -564,7 +567,7 @@ export function FindYourCup() {
                       </Button>
                     ) : (
                       <Button
-                        onClick={recommend}
+                        onClick={() => recommend()}
                         disabled={!canContinue}
                         className="h-10 rounded-full bg-terracotta px-6 text-sm font-semibold text-cream hover:bg-terracotta/90 disabled:opacity-40"
                       >
@@ -621,5 +624,69 @@ function Meta({
       <Icon className="h-3.5 w-3.5 text-caramel" aria-hidden />
       {children}
     </span>
+  );
+}
+
+/**
+ * Five honest bars — the winning drink's real flavor vector from the
+ * board dataset (the exact numbers /api/recommend scored against).
+ * The visitor's taste answer gets a "your pick" marker so the chart
+ * reads as an explanation, not decoration.
+ */
+function FlavorBars({
+  drink,
+  pickedTaste,
+}: {
+  drink: Recommendation["drink"];
+  pickedTaste: FlavorKey | null;
+}) {
+  const { t } = useLang();
+  const reduce = useReducedMotion();
+  return (
+    <div className="mt-6 border-t border-sand-deep/40 pt-4">
+      <p className="kicker text-muted-foreground">{t.fyc.profileTitle}</p>
+      <ul className="mt-3 space-y-2">
+        {TASTES.map((key, i) => {
+          const v = drink.flavors[key];
+          const picked = pickedTaste === key;
+          return (
+            <li key={key} className="flex items-center gap-3">
+              <span
+                className={cn(
+                  "w-24 shrink-0 text-[0.6875rem] leading-tight sm:w-32",
+                  picked ? "font-semibold text-terracotta" : "text-muted-foreground"
+                )}
+              >
+                {t.fyc.tastes[key].label}
+              </span>
+              <span className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-sand-deep/25">
+                <motion.span
+                  initial={reduce ? false : { width: 0 }}
+                  animate={{ width: `${Math.round(v * 100)}%` }}
+                  transition={{ duration: 0.7, ease: EASE, delay: 0.2 + i * 0.06 }}
+                  className={cn(
+                    "block h-full rounded-full",
+                    picked
+                      ? "bg-gradient-to-r from-terracotta to-clay"
+                      : "bg-gradient-to-r from-caramel/80 to-caramel/50"
+                  )}
+                />
+              </span>
+              <span className="w-7 shrink-0 text-right font-mono text-[0.625rem] tabular-nums text-muted-foreground">
+                {v.toFixed(2)}
+              </span>
+              {picked && (
+                <span className="hidden shrink-0 rounded-full bg-terracotta/10 px-2 py-0.5 font-mono text-[0.5625rem] uppercase tracking-[0.14em] text-terracotta sm:inline">
+                  {t.fyc.yourPick}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2.5 text-[0.6875rem] leading-relaxed text-muted-foreground/70">
+        {t.fyc.profileHint}
+      </p>
+    </div>
   );
 }

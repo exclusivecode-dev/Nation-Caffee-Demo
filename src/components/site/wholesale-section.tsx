@@ -58,7 +58,12 @@ export function WholesaleSection() {
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
-    setFieldErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
+    setFieldErrors((e) => {
+      if (!e[key]) return e;
+      const next = { ...e };
+      delete next[key];
+      return next;
+    });
   };
 
   const toggleInterest = (v: string) => {

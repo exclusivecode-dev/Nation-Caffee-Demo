@@ -54,14 +54,21 @@ const item: Variants = {
 export function StaggerGroup({
   children,
   className,
+  role,
+  ariaLabel,
 }: {
   children: ReactNode;
   className?: string;
+  /** passthrough for tablists and other composite roles */
+  role?: string;
+  ariaLabel?: string;
 }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
       className={className}
+      role={role}
+      aria-label={ariaLabel}
       variants={reduce ? undefined : stagger}
       initial={reduce ? false : "hidden"}
       whileInView={reduce ? undefined : "show"}

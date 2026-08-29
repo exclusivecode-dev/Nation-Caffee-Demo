@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BadgeCheck, FlaskConical, MessageCircle, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { SectionHeading } from "@/components/site/section-heading";
 import { SaveButton } from "@/components/site/save-button";
+import { TasteMap } from "@/components/site/taste-map";
 import { StaggerGroup, StaggerItem } from "@/components/site/motion";
 import {
   menuItems,
@@ -37,8 +38,19 @@ import { trackEvent } from "@/lib/analytics";
 export function CoffeeSection() {
   const [filter, setFilter] = useState<MenuFilterId>("all");
   const [query, setQuery] = useState("");
+  const [flashed, setFlashed] = useState<string | null>(null);
+  const flashTimer = useRef<number | null>(null);
   const reduce = useReducedMotion();
   const { t, lang } = useLang();
+
+  /** Taste map → scroll the board to the drink and flash its row. */
+  const pickFromMap = (drinkId: string) => {
+    const row = document.getElementById(`menu-row-${drinkId}`);
+    row?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    setFlashed(drinkId);
+    if (flashTimer.current) window.clearTimeout(flashTimer.current);
+    flashTimer.current = window.setTimeout(() => setFlashed(null), 2000);
+  };
 
   /** Localized copy; prices/badges/ids stay sourced from the EN data file. */
   const items = useMemo(() => localize(lang, menuItems, ruMenuItems), [lang]);
@@ -178,7 +190,12 @@ export function CoffeeSection() {
               aria-live="polite"
             >
               {visible.map((item) => (
-                <MenuRow key={item.id} item={item} odd={visible.indexOf(item) % 2 === 1} />
+                <MenuRow
+                  key={item.id}
+                  item={item}
+                  odd={visible.indexOf(item) % 2 === 1}
+                  flashed={flashed === item.id}
+                />
               ))}
             </motion.ul>
           </AnimatePresence>
@@ -193,6 +210,9 @@ export function CoffeeSection() {
         <p className="mt-4 max-w-2xl text-xs leading-relaxed text-muted-foreground/80">
           {t.coffee.priceNote}
         </p>
+
+        {/* The taste map — the quiz dataset, plotted honestly */}
+        <TasteMap onPick={pickFromMap} />
       </div>
     </section>
   );
@@ -202,14 +222,22 @@ export function CoffeeSection() {
  * One board row: a keyboard-focusable button (opens the detail dialog)
  * with the classic dotted-leader price layout.
  */
-function MenuRow({ item, odd }: { item: (typeof menuItems)[number]; odd: boolean }) {
+function MenuRow({
+  item,
+  odd,
+  flashed,
+}: {
+  item: (typeof menuItems)[number];
+  odd: boolean;
+  flashed: boolean;
+}) {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
   const category = menuCategories.find((c) => c.id === item.category);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <li className={cn("group relative", odd && "bg-parchment/40")}>
+      <li id={`menu-row-${item.id}`} className={cn("group relative scroll-mt-32", odd && !flashed && "bg-parchment/40", flashed && "row-flash")}>
         <DialogTrigger asChild>
           <button
             type="button"
