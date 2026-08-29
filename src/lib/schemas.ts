@@ -125,7 +125,7 @@ export const recommendationRequestSchema = z.object({
   milkOk: z.boolean({ message: "milkOk must be true or false" }),
   coldOk: z.boolean({ message: "coldOk must be true or false" }),
   /** Response language for reason copy — defaults to "en". */
-  lang: z.enum(["en", "ru"]).optional(),
+  lang: z.enum(["en", "ru", "uz"]).optional(),
 });
 
 // ---------- Inferred types ----------

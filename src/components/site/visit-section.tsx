@@ -34,7 +34,7 @@ export function VisitSection() {
     <section id="visit" aria-labelledby="visit-title" className="section-pad scroll-mt-20">
       <div className="container-x">
         <SectionHeading
-          index="10"
+          index="12"
           kicker={t.visit.kicker}
           title={
             <span id="visit-title">

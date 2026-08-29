@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BadgeCheck, FlaskConical, MessageCircle, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,6 @@ import {
 } from "@/components/ui/dialog";
 import { SectionHeading } from "@/components/site/section-heading";
 import { SaveButton } from "@/components/site/save-button";
-import { TasteMap } from "@/components/site/taste-map";
 import { StaggerGroup, StaggerItem } from "@/components/site/motion";
 import {
   menuItems,
@@ -24,6 +24,7 @@ import {
 } from "@/content/menu";
 import { ruMenuItems } from "@/content/i18n-ru-content";
 import { localize } from "@/content/i18n";
+import { photos } from "@/content/images";
 import { useLang } from "@/lib/lang-context";
 import { prefillContact } from "@/lib/contact-bus";
 import { cn } from "@/lib/utils";
@@ -38,19 +39,8 @@ import { trackEvent } from "@/lib/analytics";
 export function CoffeeSection() {
   const [filter, setFilter] = useState<MenuFilterId>("all");
   const [query, setQuery] = useState("");
-  const [flashed, setFlashed] = useState<string | null>(null);
-  const flashTimer = useRef<number | null>(null);
   const reduce = useReducedMotion();
   const { t, lang } = useLang();
-
-  /** Taste map → scroll the board to the drink and flash its row. */
-  const pickFromMap = (drinkId: string) => {
-    const row = document.getElementById(`menu-row-${drinkId}`);
-    row?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-    setFlashed(drinkId);
-    if (flashTimer.current) window.clearTimeout(flashTimer.current);
-    flashTimer.current = window.setTimeout(() => setFlashed(null), 2000);
-  };
 
   /** Localized copy; prices/badges/ids stay sourced from the EN data file. */
   const items = useMemo(() => localize(lang, menuItems, ruMenuItems), [lang]);
@@ -194,7 +184,6 @@ export function CoffeeSection() {
                   key={item.id}
                   item={item}
                   odd={visible.indexOf(item) % 2 === 1}
-                  flashed={flashed === item.id}
                 />
               ))}
             </motion.ul>
@@ -211,10 +200,87 @@ export function CoffeeSection() {
           {t.coffee.priceNote}
         </p>
 
-        {/* The taste map — the quiz dataset, plotted honestly */}
-        <TasteMap onPick={pickFromMap} />
+        {/* Quiet proof strip — the real handwritten boards + a few cups.
+            No heading (nothing in the dictionary asks for one): the
+            captions are the photos' actual subjects, nothing invented. */}
+        <div className="mt-16 border-t border-espresso/10 pt-8">
+          <div className="flex flex-wrap items-end gap-x-5 gap-y-6 sm:gap-x-6">
+            <StripFrame
+              photo={photos.boardLeft}
+              width="w-[150px] sm:w-[160px]"
+              aspect="aspect-square"
+              sizes="(min-width: 768px) 160px, 40vw"
+            />
+            <StripFrame
+              photo={photos.boardRight}
+              width="w-[150px] sm:w-[160px]"
+              aspect="aspect-square"
+              sizes="(min-width: 768px) 160px, 40vw"
+            />
+
+            <div aria-hidden className="hidden w-px self-stretch bg-espresso/10 sm:block" />
+
+            <StripFrame
+              photo={photos.glassLatte}
+              width="w-[140px]"
+              aspect="aspect-[215/280]"
+              sizes="(min-width: 768px) 140px, 40vw"
+            />
+            <StripFrame
+              photo={photos.cappuccinoMacaron}
+              width="w-[140px]"
+              aspect="aspect-[215/280]"
+              sizes="(min-width: 768px) 140px, 40vw"
+            />
+            <StripFrame
+              photo={photos.icedLatteTerrace}
+              width="w-[140px]"
+              aspect="aspect-[215/280]"
+              sizes="(min-width: 768px) 140px, 40vw"
+            />
+          </div>
+        </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * One small frame in the proof strip: near-native display, hairline ring,
+ * mono caption lifted verbatim from the photo's real subject.
+ */
+function StripFrame({
+  photo,
+  width,
+  aspect,
+  sizes,
+}: {
+  photo: (typeof photos)[keyof typeof photos];
+  width: string;
+  aspect: string;
+  sizes: string;
+}) {
+  return (
+    <figure className={width}>
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-xl bg-sand/40 ring-1 ring-espresso/10",
+          aspect
+        )}
+      >
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          fill
+          sizes={sizes}
+          className="object-cover"
+          loading="lazy"
+        />
+      </div>
+      <figcaption className="mt-2 font-mono text-[0.5625rem] uppercase leading-relaxed tracking-[0.14em] text-espresso/50">
+        {photo.subject}
+      </figcaption>
+    </figure>
   );
 }
 
@@ -225,11 +291,9 @@ export function CoffeeSection() {
 function MenuRow({
   item,
   odd,
-  flashed,
 }: {
   item: (typeof menuItems)[number];
   odd: boolean;
-  flashed: boolean;
 }) {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
@@ -237,7 +301,7 @@ function MenuRow({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <li id={`menu-row-${item.id}`} className={cn("group relative scroll-mt-32", odd && !flashed && "bg-parchment/40", flashed && "row-flash")}>
+      <li id={`menu-row-${item.id}`} className={cn("group relative scroll-mt-32", odd && "bg-parchment/40")}>
         <DialogTrigger asChild>
           <button
             type="button"

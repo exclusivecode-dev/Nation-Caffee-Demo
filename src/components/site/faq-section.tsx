@@ -28,7 +28,7 @@ export function FaqSection() {
         <div className="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionHeading
-              index="09"
+              index="11"
               kicker={t.faq.kicker}
               title={
                 <span id="faq-title">

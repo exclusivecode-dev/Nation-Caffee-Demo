@@ -1,23 +1,27 @@
 /**
- * Coffee Nation — bilingual dictionary (EN / RU).
+ * Coffee Nation — trilingual dictionary (EN / RU / UZ).
  * ─────────────────────────────────────────────────────────────
- * The site launches in English and switches fully to Russian:
- * navigation, hero, menu, quiz, forms, story, FAQ, footer — everything.
- * RU matters here: the business's own Instagram voice is Russian, and
- * so is most of its Tashkent audience.
+ * The site launches in English and switches fully to Russian or
+ * Uzbek: navigation, hero, menu, quiz, forms, story, FAQ, footer —
+ * everything. RU matters because the business's own Instagram voice
+ * is Russian; UZ because it is the national language of the café's
+ * home city (Tashkent / Toshkent).
  *
  * Design rules:
- *  - `en` defines the SHAPE (source of truth); `ru` must match it
- *    exactly (enforced at type level, including array lengths).
+ *  - `en` defines the SHAPE (source of truth); `ru` and `uz` must
+ *    match it exactly (enforced at type level, incl. array lengths).
  *  - Long-form content bodies (menu items, FAQ, chapters, …) live in
- *    their own content files; Russian equivalents are overrides by `id`
- *    in i18n-ru-content.ts and are merged with `localize()`.
+ *    their own content files; translations are overrides by `id` in
+ *    i18n-ru-content.ts / i18n-uz-content.ts, merged by `localize()`.
  *  - The dictionary may hold formatting functions (prices, pluralized
  *    lines) so components never branch on language.
- *  - UZ is the documented next step: add a third dictionary + overrides.
+ *  - Uzbek orthography: Latin script with oʻ / gʻ (U+02BB, covered by
+ *    the standard Google-fonts latin subset — no extra subsets needed).
  */
 
-export type Lang = "en" | "ru";
+export type Lang = "en" | "ru" | "uz";
+
+import { uz } from "@/content/i18n-uz";
 
 /** Literal→primitive widening so `ru` can differ in copy, not in shape. */
 type Widen<T> = T extends readonly unknown[]
@@ -39,6 +43,7 @@ const en = {
     label: "Language",
     en: "EN",
     ru: "РУ",
+    uz: "UZ",
   },
 
   nav: {
@@ -48,6 +53,7 @@ const en = {
       "bean-to-cup": "Craft",
       roastery: "Beans",
       space: "Space",
+      reviews: "Reviews",
       story: "Story",
       learn: "Learn",
       wholesale: "Wholesale",
@@ -79,15 +85,39 @@ const en = {
     },
   },
 
-  marquee: {
-    phrases: [
-      "Roasted in-house",
-      "Dialed in every morning",
-      "Ground to order",
-      "Masterclasses weekly",
-      "Slow bar, fast smiles",
-      "Books · plants · coffee",
+  film: {
+    kicker: "The room, in motion",
+    titlePre: "Three short takes from ",
+    titleEm: "the room",
+    titlePost: ".",
+    lede: "Filmed inside Coffee Nation — the pour, the shelves, the corner sofa. Scroll, and the film plays with you.",
+    scrollHint: "Scroll to play",
+    chapters: [
+      {
+        label: "01 · The pour",
+        caption: "Filter coffee, off the brew bar, into the house cup.",
+      },
+      {
+        label: "02 · The shelves",
+        caption: "Books, yellow walls and a long wooden table.",
+      },
+      {
+        label: "03 · The corner",
+        caption: "The sofa corner where afternoons run long.",
+      },
     ],
+    filmNote: "Filmed in the café · no sound",
+    endNote: "That is the room. The rest is taste.",
+  },
+
+  reviews: {
+    kicker: "Reviews",
+    titlePre: "What people ",
+    titleEm: "write",
+    titlePost: ".",
+    lede: "Real reviews from the café's Google Maps listing — quoted as written, lightly trimmed for length.",
+    sourceLabel: "Google Maps reviews",
+    viewOnGoogle: "Open in Google Maps",
   },
 
   coffee: {
@@ -142,20 +172,6 @@ const en = {
       askCta: "Ask about this drink",
       askMessage: (name: string) =>
         `Hello! I'd like to ask about "${name}" — current price and availability, please.`,
-    },
-    tasteMap: {
-      kicker: "The taste map",
-      title: "Every drink, plotted by character",
-      hint:
-        "Left to right: bright & fruity → rich & chocolatey. Bottom to top: classic → experimental. Bubble size = intensity. Tap a bubble to find the drink on the board.",
-      axisLeft: "Bright",
-      axisRight: "Rich",
-      axisTop: "Experimental",
-      axisBottom: "Classic",
-      legendCold: "Cold",
-      legendHot: "Hot",
-      legendEither: "Hot or cold",
-      findOnBoard: (name: string) => `Show ${name} on the board`,
     },
   },
 
@@ -560,7 +576,7 @@ const en = {
     findUs: "Find us",
     yandexLink: "Open in Yandex Maps",
     builtLine: "Concept v1 · Built with care in Tashkent",
-    colophon: "Set in Fraunces, Inter & JetBrains Mono · imagery: AI concept visuals",
+    colophon: "Set in Fraunces, Inter & JetBrains Mono · photography & film: Coffee Nation's own",
     aboutLine:
       "Specialty coffee, roasted in Tashkent. Your ideal place for coffee experiments and enjoyment — Afrosiab Street 14/1.",
     conceptShort: "Independent design concept — not the official website.",
@@ -587,7 +603,7 @@ const en = {
       "This website is an independent design concept created for demonstration. It is not an official Coffee Nation website, and no partnership or approval is implied. It was built as a proposal: “here is what a more immersive digital experience for Coffee Nation could feel like.”",
     imagery: {
       kicker: "Imagery",
-      body: "All photography on this site is AI-generated concept imagery — none of it is a photograph of Coffee Nation, its space or its people. Each image is mapped in one file and can be swapped for the business's own photography without touching any component.",
+      body: "Photography and video on this site were provided by Coffee Nation — real shots of the room, the drinks and the menu boards, shown at their native sizes. They can be replaced with commissioned photography as it becomes available.",
     },
     facts: {
       kicker: "Facts & prices",
@@ -626,6 +642,7 @@ const ru: UiStrings = {
     label: "Язык",
     en: "EN",
     ru: "РУ",
+    uz: "UZ",
   },
 
   nav: {
@@ -635,6 +652,7 @@ const ru: UiStrings = {
       "bean-to-cup": "Ремесло",
       roastery: "Зерно",
       space: "Пространство",
+      reviews: "Отзывы",
       story: "История",
       learn: "Мастер-классы",
       wholesale: "Опт",
@@ -666,15 +684,39 @@ const ru: UiStrings = {
     },
   },
 
-  marquee: {
-    phrases: [
-      "Обжарка на месте",
-      "Калибруем каждое утро",
-      "Мелем под заказ",
-      "Мастер-классы каждую неделю",
-      "Медленный бар, быстрые улыбки",
-      "Книги · растения · кофе",
+  film: {
+    kicker: "Комната в движении",
+    titlePre: "Три коротких кадра из ",
+    titleEm: "зала",
+    titlePost: ".",
+    lede: "Снято внутри Coffee Nation — налив, полки, угловой диван. Листайте — и фильм проигрывается вместе с вами.",
+    scrollHint: "Листайте, чтобы включить",
+    chapters: [
+      {
+        label: "01 · Налив",
+        caption: "Фильт-кофе с барной стойки — в фирменную жёлтую чашку.",
+      },
+      {
+        label: "02 · Полки",
+        caption: "Книги, жёлтые стены и длинный деревянный стол.",
+      },
+      {
+        label: "03 · Уголок",
+        caption: "Диван в углу, где послеполуденные разговоры затягиваются.",
+      },
     ],
+    filmNote: "Снято в кофейне · без звука",
+    endNote: "Это — зал. Дальше — вкус.",
+  },
+
+  reviews: {
+    kicker: "Отзывы",
+    titlePre: "Что пишут ",
+    titleEm: "гости",
+    titlePost: ".",
+    lede: "Настоящие отзывы из карточки кофейни в Google Maps — цитируются как написаны, немного сокращены по длине.",
+    sourceLabel: "Отзывы из Google Maps",
+    viewOnGoogle: "Открыть в Google Maps",
   },
 
   coffee: {
@@ -727,20 +769,6 @@ const ru: UiStrings = {
       askCta: "Спросить об этом напитке",
       askMessage: (name: string) =>
         `Здравствуйте! Хочу спросить про «${name}» — актуальную цену и наличие, пожалуйста.`,
-    },
-    tasteMap: {
-      kicker: "Карта вкуса",
-      title: "Каждый напиток — по характеру",
-      hint:
-        "Слева направо: яркий и фруктовый → насыщенный и шоколадный. Снизу вверх: классика → эксперимент. Размер точки — крепость. Нажмите на точку, чтобы найти напиток на доске.",
-      axisLeft: "Яркий",
-      axisRight: "Насыщенный",
-      axisTop: "Эксперимент",
-      axisBottom: "Классика",
-      legendCold: "Холодный",
-      legendHot: "Горячий",
-      legendEither: "Горячий или холодный",
-      findOnBoard: (name: string) => `Показать «${name}» на доске`,
     },
   },
 
@@ -1147,7 +1175,7 @@ const ru: UiStrings = {
     findUs: "Найти нас",
     yandexLink: "Открыть в Яндекс Картах",
     builtLine: "Концепт v1 · Сделано с заботой в Ташкенте",
-    colophon: "Набрано шрифтами Fraunces, Inter и JetBrains Mono · изображения: AI-концепты",
+    colophon: "Набрано шрифтами Fraunces, Inter и JetBrains Mono · фото и видео — из самой кофейни",
     aboutLine:
       "Спешелти-кофе, обжаренный в Ташкенте. Твоё идеальное место для экспериментов и наслаждения кофе — Афросиаб, 14/1.",
     conceptShort: "Независимый дизайн-концепт — не официальный сайт.",
@@ -1176,7 +1204,7 @@ const ru: UiStrings = {
       "Этот сайт — независимый дизайн-концепт, созданный для демонстрации. Это не официальный сайт Coffee Nation, и никакого партнёрства или одобрения не подразумевается. Собран как предложение: «вот как мог бы ощущаться более иммерсивный цифровой опыт Coffee Nation».",
     imagery: {
       kicker: "Изображения",
-      body: "Вся фотография на сайте — AI-концепты; ни одно изображение не является фото Coffee Nation, его зала или людей. Каждое изображение описано в одном файле и заменяется на собственную фотографию бизнеса без правки компонентов.",
+      body: "Фотографии и видео на сайте предоставлены самой Coffee Nation — реальные кадры зала, напитков и меню, показанные в исходных форматах. Их можно заменить на студийную съёмку, когда она появится.",
     },
     facts: {
       kicker: "Факты и цены",
@@ -1202,24 +1230,39 @@ const ru: UiStrings = {
   },
 };
 
-export const dictionaries: Record<Lang, UiStrings> = { en: en as UiStrings, ru };
+export const dictionaries: Record<Lang, UiStrings> = { en: en as UiStrings, ru, uz };
 
 // ────────────────────────────────────────────────────────────────────────
 //  Helpers
 // ────────────────────────────────────────────────────────────────────────
 
 /**
- * Merge Russian overrides into a typed content array by `id`.
+ * Merge language overrides into a typed content array by `id`.
  * EN files stay the single source of truth for data (prices, flags);
- * RU files only carry translatable copy.
+ * translation files only carry translatable copy. Pass every language
+ * you have: `localize(lang, menuItems, { ru: ruMenuItems, uz: uzMenuItems })`.
  */
 export function localize<T extends { id: string }>(
   lang: Lang,
   items: readonly T[],
-  ruById: Record<string, Partial<T>> | undefined,
+  overrides: Partial<Record<Lang, Record<string, Partial<T>>>>,
 ): T[] {
-  if (lang === "en" || !ruById) return [...items];
-  return items.map((item) => ({ ...item, ...(ruById[item.id] ?? {}) }));
+  const byId = overrides[lang];
+  if (!byId) return [...items];
+  return items.map((item) => ({ ...item, ...(byId[item.id] ?? {}) }));
+}
+
+/**
+ * Same idea for un-keyed arrays (wholesale steps, story values, …):
+ * pick the language's array or fall back to the EN source, always as a
+ * fresh copy so callers can mutate safely.
+ */
+export function localizeList<T>(
+  lang: Lang,
+  fallback: readonly T[],
+  overrides: Partial<Record<Lang, readonly T[]>>,
+): T[] {
+  return [...(overrides[lang] ?? fallback)];
 }
 
 /**
@@ -1259,12 +1302,48 @@ const VALIDATION_RU: Record<string, string> = {
     "Что-то пошло не так. Попробуйте ещё раз.",
 };
 
+const VALIDATION_UZ: Record<string, string> = {
+  "Phone must be 30 characters or fewer": "Telefon — 30 belgidan oshmasligi kerak",
+  "Enter a valid phone number, e.g. +998 90 123 45 67":
+    "Toʻgʻri telefon raqamini kiriting, masalan +998 90 123 45 67",
+  "Please confirm you agree to be contacted about your inquiry":
+    "Murojaatingiz boʻyicha aloqa uchun rozilik bering",
+  "Please tell us your name (at least 2 characters)":
+    "Ismingizni ayting (kamida 2 belgi)",
+  "Name must be 80 characters or fewer": "Ism — 80 belgidan oshmasligi kerak",
+  "Enter a valid email address": "Toʻgʻri email manzilini kiriting",
+  "Tell us a little more (at least 10 characters)":
+    "Biroq batafsil yozing (kamida 10 belgi)",
+  "Message must be 2000 characters or fewer":
+    "Xabar — 2000 belgidan oshmasligi kerak",
+  "Choose what your message is about": "Xabar nima haqida ekanini tanlang",
+  "Please tell us your business name (at least 2 characters)":
+    "Biznes nomingizni yozing (kamida 2 belgi)",
+  "Business name must be 120 characters or fewer":
+    "Nomi — 120 belgidan oshmasligi kerak",
+  "Choose your business type": "Biznes turini tanlang",
+  "Unknown area of interest": "Nomaʼlum yoʻnalish",
+  "Choose up to 5 areas of interest": "Koʻpi bilan 5 ta yoʻnalish tanlang",
+  "Pick a taste direction": "Taʼm yoʻnalishini tanlang",
+  "Pick a brew method": "Tayyorlash usulini tanlang",
+  "This field must remain empty": "Bu maydon boʻsh qolishi kerak",
+  "A couple of fields need attention — see the marks below.":
+    "Bir nechta maydonni tekshiring — pastdagi belgilarni koʻring.",
+  "Validation failed": "Tekshiruvdan oʻtmadi — formani koʻrib chiqing.",
+  "Something went wrong. Please try again.":
+    "Xatolik yuz berdi. Yana bir urinib koʻring.",
+};
+
 export function trError(message: string, lang: Lang): string {
-  if (lang !== "ru") return message;
-  const exact = VALIDATION_RU[message];
+  if (lang === "en") return message;
+  const exact = lang === "ru" ? VALIDATION_RU[message] : VALIDATION_UZ[message];
   if (exact) return exact;
   const rate = message.match(/^Too many requests.*?(\d+)s?\.$/);
-  if (rate) return `Слишком много запросов — попробуйте через ${rate[1]} сек.`;
+  if (rate) {
+    return lang === "ru"
+      ? `Слишком много запросов — попробуйте через ${rate[1]} сек.`
+      : `Soʻrovlar juda koʻp — ${rate[1]} soniyadan keyin urinib koʻring.`;
+  }
   return message;
 }
 

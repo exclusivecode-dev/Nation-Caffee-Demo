@@ -317,19 +317,6 @@
     opacity: 0.08;
   }
 
-  /* one-shot highlight for a menu row picked from the taste map */
-  @keyframes cn-row-flash {
-    0% {
-      background-color: color-mix(in srgb, var(--caramel) 24%, transparent);
-    }
-    100% {
-      background-color: transparent;
-    }
-  }
-  .row-flash {
-    animation: cn-row-flash 1.9s ease-out;
-  }
-
   .text-cream\/70 {
     color: color-mix(in srgb, var(--cream) 70%, transparent);
   }

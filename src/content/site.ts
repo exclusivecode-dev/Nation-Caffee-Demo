@@ -88,6 +88,7 @@ export const navigation = [
   { id: "bean-to-cup", label: "Craft" },
   { id: "roastery", label: "Beans" },
   { id: "space", label: "Space" },
+  { id: "reviews", label: "Reviews" },
   { id: "story", label: "Story" },
   { id: "learn", label: "Learn" },
   { id: "wholesale", label: "Wholesale" },
@@ -96,3 +97,17 @@ export const navigation = [
 ] as const;
 
 export type NavigationItem = (typeof navigation)[number];
+
+/**
+ * Primary navigation — the short, clear set shown in the desktop bar.
+ * Everything else stays reachable by scroll, the mobile sheet and the
+ * footer index. Six entries, no noise.
+ */
+export const primaryNavigation = [
+  { id: "coffee", label: "Coffee" },
+  { id: "find-your-cup", label: "Find your cup" },
+  { id: "bean-to-cup", label: "Craft" },
+  { id: "space", label: "Space" },
+  { id: "reviews", label: "Reviews" },
+  { id: "visit", label: "Visit" },
+] as const;

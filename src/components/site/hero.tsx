@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, MapPin, Clock, Sun, Sunrise, Moon, MoonStar } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { images } from "@/content/images";
+import { videos } from "@/content/images";
 import { openingHours, location } from "@/content/site";
 import { useLang } from "@/lib/lang-context";
 import { tashkentGreeting, type GreetingBucket } from "@/lib/cafe-status";
@@ -22,8 +22,59 @@ const GREETING_ICONS: Record<GreetingBucket, React.ComponentType<{ className?: s
 };
 
 /**
- * Hero — the first seven seconds. Dark, warm, specific.
- * Headline leans on the brand's own idea: coffee as something to explore.
+ * The pour — hero footage. Module-level component (React hooks rule):
+ * poster keeps the frame honest before/without video; reduced motion
+ * gets the still instead of the loop.
+ */
+function PourMedia({
+  className,
+  windowMode = false,
+  reduce,
+}: {
+  className?: string;
+  windowMode?: boolean;
+  reduce: boolean;
+}) {
+  const pour = videos.craftPour;
+  if (reduce) {
+    return (
+      <Image
+        src={pour.poster}
+        alt={pour.alt}
+        fill
+        priority
+        sizes={windowMode ? "(min-width: 768px) 34vw, 100vw" : "100vw"}
+        className="object-cover object-center"
+      />
+    );
+  }
+  return (
+    <video
+      src={pour.src}
+      poster={pour.poster}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      disablePictureInPicture
+      disableRemotePlayback
+      role="img"
+      aria-label={pour.alt}
+      className={className}
+    />
+  );
+}
+
+/**
+ * Hero — the first seven seconds, now with the real room in them.
+ * ─────────────────────────────────────────────────────────────────
+ * The backdrop is Coffee Nation's own footage: filter coffee poured
+ * into the yellow house cup, filmed in the café. Desktop shows it as
+ * a portrait window beside the headline (the footage is portrait —
+ * we don't crop it into wallpaper); mobile lets it fill the screen,
+ * which is exactly the shape it was shot for. Reduced motion gets the
+ * poster still instead of the loop.
  */
 export function Hero() {
   const reduce = useReducedMotion();
@@ -51,90 +102,101 @@ export function Hero() {
           transition: { duration: 0.9, delay, ease: EASE },
         };
 
+  /** The pour clip is rendered by the module-level PourMedia. */
+
   return (
     <section
       id="top"
       aria-label="Introduction"
       className="grain relative flex min-h-[100svh] flex-col overflow-hidden bg-espresso text-cream"
     >
-      {/* Backdrop — a very slow Ken Burns drift keeps the frame alive */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div
-          className={reduce ? "absolute inset-0" : "absolute inset-0 animate-kenburns"}
-        >
-          <Image
-            src={images.hero.src}
-            alt={images.hero.alt}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center opacity-70"
-          />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-espresso/80 via-espresso/35 to-espresso" />
-        <div className="absolute inset-0 bg-gradient-to-r from-espresso/70 via-transparent to-transparent" />
+      {/* ── Mobile & tablet: the pour fills the screen (portrait footage, portrait screen) ── */}
+      <div className="absolute inset-0 overflow-hidden md:hidden" aria-hidden>
+        <PourMedia reduce={!!reduce} className="absolute inset-0 h-full w-full object-cover object-center opacity-55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-espresso/85 via-espresso/45 to-espresso" />
+        <div className="absolute inset-0 bg-gradient-to-r from-espresso/60 via-transparent to-espresso/30" />
+      </div>
+
+      {/* ── Desktop: headline left, the café in a portrait window right ── */}
+      <div
+        className="pointer-events-none absolute inset-0 hidden md:block"
+        aria-hidden
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_85%_10%,rgba(192,138,79,0.16),transparent_60%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-espresso/70 via-transparent to-espresso" />
       </div>
 
       {/* Content */}
       <div className="container-x relative z-10 flex flex-1 flex-col justify-end pb-10 pt-28 sm:pb-14">
-        {greeting && (
-          <motion.p
-            initial={reduce ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: EASE }}
-            className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-cream/15 bg-cream/5 px-3.5 py-1.5 text-xs text-cream/75 backdrop-blur-sm"
-          >
-            {(() => {
-              const GIcon = GREETING_ICONS[greeting.bucket];
-              return <GIcon className="h-3.5 w-3.5 text-caramel" aria-hidden />;
-            })()}
-            {t.hero.greeting[greeting.bucket]}
-            <span className="font-mono text-[0.625rem] tracking-[0.14em] text-cream/45">
-              {greeting.hh}:{greeting.mm}
-            </span>
-          </motion.p>
-        )}
-        <motion.p
-          {...rise(0.1)}
-          className="kicker text-caramel"
-        >
-          {t.hero.kicker}
-        </motion.p>
+        <div className="grid items-end gap-12 md:grid-cols-[minmax(0,1fr)_auto]">
+          <div>
+            {greeting && (
+              <motion.p
+                initial={reduce ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, ease: EASE }}
+                className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-cream/15 bg-cream/5 px-3.5 py-1.5 text-xs text-cream/75 backdrop-blur-sm"
+              >
+                {(() => {
+                  const GIcon = GREETING_ICONS[greeting.bucket];
+                  return <GIcon className="h-3.5 w-3.5 text-caramel" aria-hidden />;
+                })()}
+                {t.hero.greeting[greeting.bucket]}
+                <span className="font-mono text-[0.625rem] tracking-[0.14em] text-cream/45">
+                  {greeting.hh}:{greeting.mm}
+                </span>
+              </motion.p>
+            )}
+            <motion.p {...rise(0.1)} className="kicker text-caramel">
+              {t.hero.kicker}
+            </motion.p>
 
-        <motion.h1
-          {...rise(0.22)}
-          className="display-1 mt-5 max-w-4xl text-cream"
-        >
-          {t.hero.titlePre}
-          <em className="font-light italic text-caramel">{t.hero.titleEm}</em>.
-        </motion.h1>
+            <motion.h1 {...rise(0.22)} className="display-1 mt-5 max-w-4xl text-cream">
+              {t.hero.titlePre}
+              <em className="font-light italic text-caramel">{t.hero.titleEm}</em>.
+            </motion.h1>
 
-        <motion.p
-          {...rise(0.34)}
-          className="mt-6 max-w-xl text-base leading-relaxed text-cream/80 sm:text-lg"
-        >
-          {t.hero.sub}
-        </motion.p>
+            <motion.p
+              {...rise(0.34)}
+              className="mt-6 max-w-xl text-base leading-relaxed text-cream/80 sm:text-lg"
+            >
+              {t.hero.sub}
+            </motion.p>
 
-        <motion.div {...rise(0.46)} className="mt-8 flex flex-wrap items-center gap-3">
-          <Button
-            asChild
-            size="lg"
-            className="h-12 rounded-full bg-cream px-7 text-[0.9375rem] font-semibold text-espresso hover:bg-caramel-soft"
+            <motion.div {...rise(0.46)} className="mt-8 flex flex-wrap items-center gap-3">
+              <Button
+                asChild
+                size="lg"
+                className="h-12 rounded-full bg-cream px-7 text-[0.9375rem] font-semibold text-espresso hover:bg-caramel-soft"
+              >
+                <a href="#coffee" onClick={() => trackEvent("menu_view", { section: "hero-cta" })}>
+                  {t.hero.ctaPrimary}
+                </a>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="h-12 rounded-full border-cream/30 bg-transparent px-7 text-[0.9375rem] font-semibold text-cream hover:bg-cream/10 hover:text-cream"
+              >
+                <a href="#story">{t.hero.ctaSecondary}</a>
+              </Button>
+            </motion.div>
+          </div>
+
+          {/* The window — real footage, portrait as shot */}
+          <motion.div
+            {...rise(0.55)}
+            className="relative mx-auto hidden w-[min(340px,26vw)] md:block"
           >
-            <a href="#coffee" onClick={() => trackEvent("menu_view", { section: "hero-cta" })}>
-              {t.hero.ctaPrimary}
-            </a>
-          </Button>
-          <Button
-            asChild
-            size="lg"
-            variant="outline"
-            className="h-12 rounded-full border-cream/30 bg-transparent px-7 text-[0.9375rem] font-semibold text-cream hover:bg-cream/10 hover:text-cream"
-          >
-            <a href="#story">{t.hero.ctaSecondary}</a>
-          </Button>
-        </motion.div>
+            <div className="relative aspect-[9/16] overflow-hidden rounded-2xl shadow-2xl shadow-espresso/60 ring-1 ring-cream/20">
+              <PourMedia reduce={!!reduce} windowMode className="absolute inset-0 h-full w-full object-cover object-center" />
+              <p className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-espresso/55 px-3 py-1 font-mono text-[0.5625rem] uppercase tracking-[0.16em] text-cream/80 backdrop-blur-sm">
+                {t.film.filmNote}
+              </p>
+            </div>
+          </motion.div>
+        </div>
 
         {/* Quick facts strip */}
         <motion.div

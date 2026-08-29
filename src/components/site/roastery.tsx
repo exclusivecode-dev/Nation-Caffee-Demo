@@ -1,12 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, PackageCheck, ShoppingBag, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/site/section-heading";
-import { Reveal, StaggerGroup, StaggerItem } from "@/components/site/motion";
 import { shopProducts, roasteryPrinciples, type ShopProduct } from "@/content/beans";
 import {
   ruShopProducts,
@@ -23,6 +21,9 @@ import { cn } from "@/lib/utils";
  * Roastery & shop — beans and gear with honest CTAs, bilingual.
  * Prices are deliberately absent where unverified; the action is an
  * inquiry pre-filled with the product, not a fake checkout.
+ * Typographic by design: no stock bag/drum photos — each product reads
+ * as a clean data sheet (name, microlabel, notes rows with hairline
+ * rules, mono microlabels), straight from the content layer.
  */
 
 const filters = [
@@ -61,23 +62,6 @@ export function RoasterySection() {
   return (
     <section id="roastery" aria-labelledby="roastery-title" className="section-pad scroll-mt-20">
       <div className="container-x">
-        {/* Wide roaster image banner */}
-        <Reveal className="img-frame mb-14 aspect-[21/9]">
-          <Image
-            src="/images/roast-drum.jpg"
-            alt="Coffee beans tumbling inside the roaster drum"
-            width={1344}
-            height={768}
-            sizes="100vw"
-            className="object-cover"
-            priority={false}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-espresso/70 via-transparent to-transparent" />
-          <p className="kicker absolute bottom-5 left-6 text-cream/90">
-            {t.roastery.bannerKicker}
-          </p>
-        </Reveal>
-
         <div className="grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
           {/* Left rail */}
           <div className="lg:sticky lg:top-28 lg:self-start">
@@ -160,138 +144,114 @@ export function RoasterySection() {
   );
 }
 
+/** Product as a data sheet — name, kind microlabel, hairline-ruled details. */
 function ProductCard({ product }: { product: ShopProduct }) {
   const isBeans = product.kind === "beans";
   const { t } = useLang();
   const [grind, setGrind] = useState<GrindId>("whole");
 
+  const kindLabel = isBeans ? t.roastery.filters.beans : t.roastery.filters.equipment;
+
   return (
-    <article className="group flex flex-col overflow-hidden rounded-lg border border-sand bg-card transition-shadow duration-500 hover:shadow-[0_14px_40px_rgba(33,23,17,0.10)]">
-      {isBeans ? (
-        <div className="img-frame aspect-[5/3] rounded-none">
-          <Image
-            src={product.id === "office-beans" ? "/images/hands-beans.jpg" : "/images/bag-kraft.jpg"}
-            alt={product.id === "office-beans" ? "Freshly roasted beans ready for packing" : "Kraft bag of roasted coffee on the counter"}
-            width={1024}
-            height={1024}
-            sizes="(min-width: 640px) 30vw, calc(100vw - 3rem)"
-            className="object-cover"
-            loading="lazy"
-          />
-          {/* Tray bookmark — floats over the photo, top-right */}
-          <SaveButton
-            kind="product"
-            id={product.id}
-            name={product.name}
-            variant="icon"
-            className="absolute top-3 right-3 z-10"
-          />
+    <article className="group flex flex-col rounded-xl border border-sand bg-card p-6 transition-shadow duration-500 hover:shadow-[0_14px_40px_rgba(33,23,17,0.08)] sm:p-7">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-terracotta">
+            {kindLabel}
+          </p>
+          <h3 className="mt-2 font-display text-2xl text-espresso">{product.name}</h3>
         </div>
-      ) : (
-        <div className="img-frame aspect-[5/3] rounded-none">
-          <Image
-            src="/images/grinder.jpg"
-            alt="Brew equipment on the shop shelf"
-            width={1152}
-            height={864}
-            sizes="(min-width: 640px) 30vw, calc(100vw - 3rem)"
-            className="object-cover"
-            loading="lazy"
-          />
-          <SaveButton
-            kind="product"
-            id={product.id}
-            name={product.name}
-            variant="icon"
-            className="absolute top-3 right-3 z-10"
-          />
-        </div>
+        <SaveButton
+          kind="product"
+          id={product.id}
+          name={product.name}
+          variant="icon"
+          className="shrink-0"
+        />
+      </div>
+
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{product.description}</p>
+
+      {/* Details as clean data rows with hairline rules */}
+      <dl className="mt-6 divide-y divide-sand/70 border-y border-sand/80 text-xs">
+        {product.details.map((d) => (
+          <div key={d.label} className="flex items-baseline justify-between gap-4 py-2.5">
+            <dt className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-foreground/80">
+              {d.label}
+            </dt>
+            <dd className="text-right font-medium text-espresso/85">{d.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-3 flex items-center gap-2">
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[0.625rem] uppercase tracking-[0.14em]",
+            product.availabilityTone === "available" && "bg-sage-soft text-sage",
+            product.availabilityTone === "on-order" && "bg-caramel-soft text-clay",
+            product.availabilityTone === "ask" && "bg-sand text-espresso/60"
+          )}
+        >
+          <PackageCheck className="h-3 w-3" aria-hidden />
+          {product.availability}
+        </span>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {product.formats.map((f) => (
+          <span key={f} className="rounded-full bg-parchment px-2.5 py-1 text-[0.6875rem] text-espresso/70">
+            {f}
+          </span>
+        ))}
+      </div>
+
+      {/* Grind picker — reflects the real "ground to order" offer */}
+      {isBeans && product.id !== "office-beans" && (
+        <fieldset className="mt-5 border-t border-sand/80 pt-4">
+          <legend className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-foreground">
+            {t.roastery.grindLegend}
+          </legend>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {GRIND_IDS.map((g) => {
+              const active = grind === g;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setGrind(g)}
+                  className={cn(
+                    "rounded-full border px-2.5 py-1 text-[0.6875rem] font-medium transition-all duration-200",
+                    active
+                      ? "border-espresso bg-espresso text-cream"
+                      : "border-sand-deep/50 text-espresso/60 hover:border-espresso/40 hover:text-espresso"
+                  )}
+                >
+                  {t.roastery.grinds[g]}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
       )}
 
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-display text-xl text-espresso">{product.name}</h3>
-          <span
-            className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[0.625rem] uppercase tracking-[0.14em]",
-              product.availabilityTone === "available" && "bg-sage-soft text-sage",
-              product.availabilityTone === "on-order" && "bg-caramel-soft text-clay",
-              product.availabilityTone === "ask" && "bg-sand text-espresso/60"
-            )}
-          >
-            <PackageCheck className="h-3 w-3" aria-hidden />
-            {product.availability}
-          </span>
-        </div>
-
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{product.description}</p>
-
-        <dl className="mt-4 space-y-1.5 border-t border-sand/80 pt-4 text-xs">
-          {product.details.map((d) => (
-            <div key={d.label} className="flex justify-between gap-4">
-              <dt className="font-mono uppercase tracking-[0.14em] text-muted-foreground/80">
-                {d.label}
-              </dt>
-              <dd className="text-right font-medium text-espresso/85">{d.value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="mt-5 flex flex-wrap gap-2 pt-1">
-          {product.formats.map((f) => (
-            <span key={f} className="rounded-full bg-parchment px-2.5 py-1 text-[0.6875rem] text-espresso/70">
-              {f}
-            </span>
-          ))}
-        </div>
-
-        {/* Grind picker — reflects the real "ground to order" offer */}
-        {isBeans && product.id !== "office-beans" && (
-          <fieldset className="mt-4 border-t border-sand/80 pt-4">
-            <legend className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-foreground">
-              {t.roastery.grindLegend}
-            </legend>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {GRIND_IDS.map((g) => {
-                const active = grind === g;
-                return (
-                  <button
-                    key={g}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setGrind(g)}
-                    className={cn(
-                      "rounded-full border px-2.5 py-1 text-[0.6875rem] font-medium transition-all duration-200",
-                      active
-                        ? "border-espresso bg-espresso text-cream"
-                        : "border-sand-deep/50 text-espresso/60 hover:border-espresso/40 hover:text-espresso"
-                    )}
-                  >
-                    {t.roastery.grinds[g]}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        )}
-
-        <Button
-          variant="outline"
-          className="mt-5 h-10 w-full rounded-full border-espresso/25 text-sm font-semibold text-espresso hover:bg-espresso hover:text-cream"
-          onClick={() => {
-            trackEvent("product_view", { product: product.id });
-            prefillContact({
-              topic: "shop",
-              message: isBeans
-                ? t.roastery.askBeans(product.name, t.roastery.grinds[grind])
-                : t.roastery.askOther(product.name, product.availability),
-            });
-          }}
-        >
-          {t.roastery.askAboutThis}
-          <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
-        </Button>
-      </div>
+      <Button
+        variant="outline"
+        className="mt-6 h-10 w-full rounded-full border-espresso/25 text-sm font-semibold text-espresso hover:bg-espresso hover:text-cream"
+        onClick={() => {
+          trackEvent("product_view", { product: product.id });
+          prefillContact({
+            topic: "shop",
+            message: isBeans
+              ? t.roastery.askBeans(product.name, t.roastery.grinds[grind])
+              : t.roastery.askOther(product.name, product.availability),
+          });
+        }}
+      >
+        {t.roastery.askAboutThis}
+        <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
+      </Button>
     </article>
   );
 }

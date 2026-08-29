@@ -123,7 +123,7 @@ export function WholesaleSection() {
     >
       <div className="container-x">
         <SectionHeading
-          index="08"
+          index="10"
           kicker={t.wholesale.kicker}
           title={
             <span id="wholesale-title">

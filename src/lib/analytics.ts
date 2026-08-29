@@ -15,7 +15,6 @@ export type AnalyticsEvent =
   | "quiz_step"
   | "quiz_shared_open"
   | "quiz_share_link"
-  | "taste_map_pick"
   | "brew_calc_method"
   | "wholesale_inquiry"
   | "contact_submit"

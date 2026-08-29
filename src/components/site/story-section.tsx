@@ -12,7 +12,7 @@ import {
 import { localize } from "@/content/i18n";
 import { useLang } from "@/lib/lang-context";
 import { cn } from "@/lib/utils";
-import { images } from "@/content/images";
+import { photos } from "@/content/images";
 
 /**
  * Story — a human, credible arc built only on verified facts, bilingual.
@@ -35,7 +35,7 @@ export function StorySection() {
           {/* Chapters */}
           <div>
             <SectionHeading
-              index="06"
+              index="08"
               kicker={t.story.kicker}
               title={
                 <span id="story-title">
@@ -74,23 +74,24 @@ export function StorySection() {
             </ol>
           </div>
 
-          {/* Sticky side: founder image + values + signals */}
+          {/* Sticky side: a real cup from the room + values + signals */}
           <div className="space-y-8 lg:sticky lg:top-28 lg:self-start">
             <Reveal>
-              <figure className="img-frame aspect-[4/5] shadow-[0_16px_50px_rgba(33,23,17,0.14)]">
-                <Image
-                  src={images.cupping.src}
-                  alt="Tasting table with brewing coffee and tasting notes"
-                  width={images.cupping.width}
-                  height={images.cupping.height}
-                  sizes="(min-width: 1024px) 32vw, 100vw"
-                  className="object-cover"
-                  loading="lazy"
-                />
+              <figure className="w-full max-w-[230px]">
+                <div className="relative aspect-[215/280] overflow-hidden rounded-xl bg-sand/40 shadow-[0_10px_30px_rgba(33,23,17,0.08)] ring-1 ring-espresso/10">
+                  <Image
+                    src={photos.cupTiramisuBooks.src}
+                    alt={photos.cupTiramisuBooks.alt}
+                    fill
+                    sizes="(min-width: 1024px) 230px, 60vw"
+                    className="object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <figcaption className="mt-3 font-mono text-[0.625rem] uppercase tracking-[0.16em] text-espresso/55">
+                  {photos.cupTiramisuBooks.subject}
+                </figcaption>
               </figure>
-              <figcaption className="mt-3 text-xs italic text-muted-foreground">
-                {t.story.figcaption}
-              </figcaption>
             </Reveal>
 
             <StaggerGroup className="space-y-4">

@@ -1,11 +1,12 @@
 import { Navbar } from "@/components/site/navbar";
 import { Hero } from "@/components/site/hero";
-import { MarqueeBand } from "@/components/site/marquee-band";
 import { CoffeeSection } from "@/components/site/coffee-section";
 import { FindYourCup } from "@/components/site/find-your-cup";
 import { BeanToCup } from "@/components/site/bean-to-cup";
 import { RoasterySection } from "@/components/site/roastery";
+import { FilmSection } from "@/components/site/film-section";
 import { SpaceSection } from "@/components/site/space-section";
+import { ReviewsSection } from "@/components/site/reviews-section";
 import { StorySection } from "@/components/site/story-section";
 import { LearnSection } from "@/components/site/learn-section";
 import { WholesaleSection } from "@/components/site/wholesale-section";
@@ -25,15 +26,15 @@ import { SkipLink } from "@/components/site/skip-link";
  * Coffee Nation — website concept.
  *
  * A single-page narrative (the preview sandbox serves `/` only):
- * hero → marquee → coffee → find your cup → craft → beans → space →
- * story → learn → wholesale → faq → visit → contact → footer.
+ * hero → coffee → find your cup → craft → beans → film → space →
+ * reviews → story → learn → wholesale → faq → visit → contact → footer.
  * Each section is a self-contained component reading exclusively from
  * the content layer in src/content — split into routes later by moving
  * these components under app routes without rewriting them.
  *
- * Bilingual: the LanguageProvider switches the whole experience between
- * EN and RU (dictionary in src/content/i18n.ts + content overrides in
- * src/content/i18n-ru-content.ts).
+ * Trilingual: the LanguageProvider switches the whole experience between
+ * EN, RU and UZ (dictionary in src/content/i18n.ts + content overrides in
+ * src/content/i18n-ru-content.ts + the UZ dictionary in i18n-uz.ts).
  */
 export default function Home() {
   return (
@@ -44,12 +45,13 @@ export default function Home() {
         <Navbar />
         <main id="main" className="flex-1">
           <Hero />
-          <MarqueeBand />
           <CoffeeSection />
           <FindYourCup />
           <BeanToCup />
           <RoasterySection />
+          <FilmSection />
           <SpaceSection />
+          <ReviewsSection />
           <StorySection />
           <LearnSection />
           <WholesaleSection />

@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   //    in both languages — only copy changes.
   const lang: Lang = parsed.data.lang ?? "en";
   const dataset = localize(lang, drinks, ruDrinks);
-  const recommendations = recommendDrinks(parsed.data, dataset, lang).map((rec) => ({
+  const recommendations = recommendDrinks(parsed.data, dataset, lang === "uz" ? "en" : lang).map((rec) => ({
     drink: rec.drink,
     score: Math.round(rec.score * 100) / 100,
     reasons: rec.reasons,

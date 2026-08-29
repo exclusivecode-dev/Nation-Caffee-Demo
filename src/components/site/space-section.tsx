@@ -4,17 +4,19 @@ import Image from "next/image";
 import { BookOpen, Leaf, Laptop, HeartHandshake } from "lucide-react";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/site/motion";
-import { images } from "@/content/images";
+import { photos } from "@/content/images";
 import { siteSettings } from "@/content/site";
 import { useLang } from "@/lib/lang-context";
+import { cn } from "@/lib/utils";
 
 /**
  * The Space — sell the feeling of the room, not the furniture.
- * Editorial collage + four mood notes, bilingual. The quote is the
- * brand's own Instagram self-description (RU original, shown in the
- * site's active language). All imagery is concept imagery awaiting the
- * client's own photography (disclosed in the footer dialog).
+ * An asymmetric editorial gallery of four real portrait stills (shot
+ * inside the café), staggered with varied offsets and near-native sizes,
+ * each with a tiny mono caption stating exactly what it shows. The quote
+ * is the brand's own Instagram self-description. Bilingual.
  */
+
 export function SpaceSection() {
   const { t, lang } = useLang();
 
@@ -33,7 +35,7 @@ export function SpaceSection() {
     >
       <div className="container-x">
         <SectionHeading
-          index="05"
+          index="06"
           kicker={t.space.kicker}
           title={
             <span id="space-title">
@@ -45,49 +47,43 @@ export function SpaceSection() {
           lede={t.space.lede}
         />
 
-        {/* Collage */}
-        <div className="mt-14 grid gap-4 sm:grid-cols-12">
-          <Reveal className="sm:col-span-7">
-            <figure className="img-frame aspect-[4/3] h-full shadow-[0_16px_50px_rgba(33,23,17,0.12)]">
-              <Image
-                src={images.spaceMain.src}
-                alt={images.spaceMain.alt}
-                width={images.spaceMain.width}
-                height={images.spaceMain.height}
-                sizes="(min-width: 640px) 58vw, 100vw"
-                className="object-cover"
-                loading="lazy"
-              />
-            </figure>
+        {/* Asymmetric still-life gallery — real photographs, near-native size */}
+        <div className="mt-14 grid grid-cols-2 items-start gap-3 sm:gap-4 md:grid-cols-12 md:gap-6">
+          {/* Tall anchor — the bookshelf wall */}
+          <Reveal className="col-span-2 md:col-span-4">
+            <StillFrame
+              photo={photos.stillShelves}
+              aspect="aspect-[9/16]"
+              sizes="(min-width: 768px) 345px, calc(100vw - 2.5rem)"
+            />
           </Reveal>
-          <div className="grid grid-cols-2 gap-4 sm:col-span-5 sm:grid-cols-1">
-            <Reveal delay={0.08}>
-              <figure className="img-frame aspect-[4/3] sm:aspect-[16/9]">
-                <Image
-                  src={images.spaceDetail.src}
-                  alt={images.spaceDetail.alt}
-                  width={images.spaceDetail.width}
-                  height={images.spaceDetail.height}
-                  sizes="(min-width: 640px) 40vw, 45vw"
-                  className="object-cover"
-                  loading="lazy"
-                />
-              </figure>
-            </Reveal>
-            <Reveal delay={0.16}>
-              <figure className="img-frame aspect-[4/3] sm:aspect-[16/9]">
-                <Image
-                  src={images.community.src}
-                  alt={images.community.alt}
-                  width={images.community.width}
-                  height={images.community.height}
-                  sizes="(min-width: 640px) 40vw, 45vw"
-                  className="object-cover"
-                  loading="lazy"
-                />
-              </figure>
-            </Reveal>
-          </div>
+
+          {/* Staggered middle — pushed down for rhythm */}
+          <Reveal delay={0.08} className="mt-8 md:col-span-4 md:col-start-6 md:mt-16">
+            <StillFrame
+              photo={photos.stillTable}
+              aspect="aspect-[3/4]"
+              sizes="(min-width: 768px) 345px, 45vw"
+            />
+          </Reveal>
+
+          {/* Small right column — pushed further down */}
+          <Reveal delay={0.12} className="mt-8 md:col-span-3 md:col-start-10 md:mt-32">
+            <StillFrame
+              photo={photos.stillSofa}
+              aspect="aspect-[3/4]"
+              sizes="(min-width: 768px) 250px, 45vw"
+            />
+          </Reveal>
+
+          {/* Fourth still — hangs under the middle, slightly offset */}
+          <Reveal delay={0.16} className="col-span-2 mt-8 md:col-span-3 md:col-start-7 md:row-start-2 md:mt-0">
+            <StillFrame
+              photo={photos.stillArchway}
+              aspect="aspect-[16/10] md:aspect-[3/4]"
+              sizes="(min-width: 768px) 250px, calc(100vw - 2.5rem)"
+            />
+          </Reveal>
         </div>
 
         {/* Self-description quote — the brand's own words */}
@@ -118,5 +114,44 @@ export function SpaceSection() {
         </StaggerGroup>
       </div>
     </section>
+  );
+}
+
+/**
+ * One editorial frame: rounded ring, quiet shadow, near-native portrait
+ * display, mono caption lifted verbatim from the photo's real subject.
+ */
+function StillFrame({
+  photo,
+  aspect,
+  sizes,
+  className,
+}: {
+  photo: (typeof photos)[keyof typeof photos];
+  aspect: string;
+  sizes: string;
+  className?: string;
+}) {
+  return (
+    <figure className={className}>
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-xl bg-sand/40 shadow-[0_10px_30px_rgba(33,23,17,0.08)] ring-1 ring-espresso/10",
+          aspect
+        )}
+      >
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          fill
+          sizes={sizes}
+          className="object-cover"
+          loading="lazy"
+        />
+      </div>
+      <figcaption className="mt-2.5 font-mono text-[0.625rem] uppercase tracking-[0.16em] text-espresso/55">
+        {photo.subject}
+      </figcaption>
+    </figure>
   );
 }

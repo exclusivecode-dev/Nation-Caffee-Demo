@@ -7,6 +7,7 @@ import {
   useMemo,
   useSyncExternalStore,
 } from "react";
+import type { Lang } from "@/content/i18n";
 
 /**
  * Shortlist ("Your tray") — a tiny, honest personal list.
@@ -160,7 +161,7 @@ export function useShortlist(): ShortlistContextValue {
  */
 export function resolveTrayItems(
   items: ShortlistItem[],
-  lang: "en" | "ru",
+  lang: Lang,
   lookup: {
     menu: Map<string, string>;
     product: Map<string, string>;

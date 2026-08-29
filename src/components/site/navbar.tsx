@@ -14,8 +14,9 @@ import {
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
-import { navigation, contact } from "@/content/site";
+import { navigation, primaryNavigation, contact } from "@/content/site";
 import { useLang } from "@/lib/lang-context";
+import type { Lang } from "@/content/i18n";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
 
@@ -47,7 +48,7 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    const ids = navigation.map((n) => n.id);
+    const ids = primaryNavigation.map((n) => n.id);
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -100,12 +101,12 @@ export function Navbar() {
         </Link>
 
         {/* Desktop nav — EN only: RU labels are ~35% wider and the
-            fixed-width container cannot fit them; RU uses the sheet */}
+            fixed-width container cannot fit them; RU/UZ use the sheet */}
         <nav
           aria-label="Primary"
           className={cn("hidden items-center gap-1", lang === "en" && "min-[1360px]:flex")}
         >
-          {navigation.map((item) => (
+          {primaryNavigation.map((item) => (
             <a
               key={item.id}
               href={`#${item.id}`}
@@ -260,7 +261,7 @@ function LanguageSwitcher({
   className,
 }: {
   lang: string;
-  setLang: (l: "en" | "ru") => void;
+  setLang: (l: Lang) => void;
   solid: boolean;
   className?: string;
 }) {
@@ -275,7 +276,7 @@ function LanguageSwitcher({
         className
       )}
     >
-      {(["en", "ru"] as const).map((l) => {
+      {(["en", "ru", "uz"] as const).map((l) => {
         const active = lang === l;
         return (
           <button
@@ -287,7 +288,7 @@ function LanguageSwitcher({
               trackEvent("language_switch", { lang: l });
             }}
             className={cn(
-              "rounded-full px-2 py-1 font-mono text-[0.625rem] uppercase tracking-[0.1em] transition-all duration-300",
+              "rounded-full px-1.5 py-1 font-mono text-[0.625rem] uppercase tracking-[0.08em] transition-all duration-300",
               active
                 ? solid
                   ? "bg-espresso text-cream"

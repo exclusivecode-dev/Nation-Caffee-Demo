@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowRight, CalendarClock, Users, Timer, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/site/section-heading";
@@ -11,16 +10,17 @@ import { learnFormats } from "@/content/learn";
 import { ruLearnFormats } from "@/content/i18n-ru-content";
 import { localize } from "@/content/i18n";
 import { useLang } from "@/lib/lang-context";
-import { images } from "@/content/images";
 import { prefillContact } from "@/lib/contact-bus";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 /**
  * Learn — education formats (real), not dated events (unknown). Bilingual.
- * The card grid is designed so actual dated events can be dropped in
- * later: every card already renders date/spots slots — they simply say
- * "announced on Instagram" until real dates exist.
+ * Typographic by design: the formats speak in words, with a hairline
+ * ruled grid; no stock classroom photography. The card grid is designed
+ * so actual dated events can be dropped in later: every card already
+ * renders date/spots slots — they simply say "announced on Instagram"
+ * until real dates exist.
  */
 export function LearnSection() {
   const { t, lang } = useLang();
@@ -33,31 +33,18 @@ export function LearnSection() {
       className="section-pad grain relative scroll-mt-20 overflow-hidden bg-espresso text-cream"
     >
       <div className="container-x relative z-10">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-end">
-          <SectionHeading
-            index="07"
-            kicker={t.learn.kicker}
-            tone="dark"
-            title={
-              <span id="learn-title">
-                {t.learn.titlePre}
-                <em className="font-light italic text-caramel">{t.learn.titleEm}</em>
-              </span>
-            }
-            lede={t.learn.intro}
-          />
-          <Reveal className="img-frame aspect-[16/9] shadow-[0_20px_60px_rgba(0,0,0,0.4)]">
-            <Image
-              src={images.cupping.src}
-              alt={images.cupping.alt}
-              width={images.cupping.width}
-              height={images.cupping.height}
-              sizes="(min-width: 1024px) 55vw, 100vw"
-              className="object-cover"
-              loading="lazy"
-            />
-          </Reveal>
-        </div>
+        <SectionHeading
+          index="09"
+          kicker={t.learn.kicker}
+          tone="dark"
+          title={
+            <span id="learn-title">
+              {t.learn.titlePre}
+              <em className="font-light italic text-caramel">{t.learn.titleEm}</em>
+            </span>
+          }
+          lede={t.learn.intro}
+        />
 
         <StaggerGroup className="mt-14 grid gap-4 md:grid-cols-2">
           {formats.map((f) => (

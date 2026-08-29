@@ -29,7 +29,8 @@ const langStore = {
   listeners: new Set<() => void>(),
   get(): Lang {
     try {
-      return window.localStorage.getItem(STORAGE_KEY) === "ru" ? "ru" : "en";
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw === "ru" || raw === "uz" ? raw : "en";
     } catch {
       return "en";
     }
