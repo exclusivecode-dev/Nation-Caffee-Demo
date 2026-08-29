@@ -6,6 +6,7 @@ import { ArrowDown, MapPin, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { images } from "@/content/images";
 import { openingHours, location } from "@/content/site";
+import { OpenStatusPill } from "@/components/site/open-status-pill";
 import { trackEvent } from "@/lib/analytics";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -104,6 +105,7 @@ export function Hero() {
             <Clock className="h-4 w-4 text-caramel" aria-hidden />
             {openingHours[0].days}: {openingHours[0].time} · Sun {openingHours[1].time}
           </span>
+          <OpenStatusPill tone="dark" />
           <motion.a
             href="#coffee"
             className="mt-1 inline-flex items-center gap-2 text-cream/60 transition-colors hover:text-caramel sm:ml-auto sm:mt-0"

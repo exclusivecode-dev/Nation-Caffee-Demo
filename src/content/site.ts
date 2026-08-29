@@ -91,6 +91,7 @@ export const navigation = [
   { id: "story", label: "Story" },
   { id: "learn", label: "Learn" },
   { id: "wholesale", label: "Wholesale" },
+  { id: "faq", label: "FAQ" },
   { id: "visit", label: "Visit" },
 ] as const;
 

@@ -113,7 +113,7 @@ export function ContactSection() {
           {/* Side info */}
           <div>
             <SectionHeading
-              index="10"
+              index="11"
               kicker="Contact"
               title={
                 <span id="contact-title">

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { Menu, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +29,12 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
   const pathname = usePathname();
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 26,
+    mass: 0.3,
+  });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -207,6 +213,13 @@ export function Navbar() {
           </Sheet>
         </div>
       </div>
+
+      {/* Reading progress — a quiet caramel thread under the header */}
+      <motion.div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-terracotta via-caramel to-caramel-soft"
+        style={reduce ? undefined : { scaleX: progress }}
+      />
     </header>
   );
 }

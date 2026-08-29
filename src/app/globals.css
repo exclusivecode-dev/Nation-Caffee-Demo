@@ -276,6 +276,19 @@
   .vertical-rl {
     writing-mode: vertical-rl;
   }
+
+  /* marquee band */
+  @keyframes cn-marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  .animate-marquee {
+    animation: cn-marquee 36s linear infinite;
+  }
+  .marquee-mask {
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
 }
 
 /* ------------------------------------------------------------------ */

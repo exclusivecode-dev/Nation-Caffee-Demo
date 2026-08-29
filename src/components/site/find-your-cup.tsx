@@ -9,6 +9,8 @@ import {
   Citrus,
   Coffee,
   Candy,
+  Copy,
+  CopyCheck,
   FlaskConical,
   Flower2,
   Loader2,
@@ -74,6 +76,7 @@ export function FindYourCup() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<Recommendation[] | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const totalSteps = 3;
 
@@ -119,6 +122,31 @@ export function FindYourCup() {
     setAnswers({ taste: null, brew: null, milkOk: null, coldOk: null });
     setResults(null);
     setError(null);
+    setCopied(false);
+  };
+
+  /** Copies a shareable summary of the match — real clipboard, no tricks. */
+  const copyMatch = async () => {
+    if (!results?.length) return;
+    const top = results[0].drink;
+    const alternates = results
+      .slice(1)
+      .map((r) => r.drink.name)
+      .join(", ");
+    const text = [
+      `My Coffee Nation match: ${top.name} — ${top.tagline}.`,
+      alternates ? `Also worth trying: ${alternates}.` : "",
+      `Find yours at Coffee Nation, Afrosiab 14/1, Tashkent ☕`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const setA = <K extends keyof Answers>(key: K, value: Answers[K]) => {
@@ -227,6 +255,19 @@ export function FindYourCup() {
                       </Button>
                       <Button asChild variant="outline" className="h-10 rounded-full border-espresso/25 px-5 text-sm font-semibold text-espresso hover:bg-sand/60">
                         <a href="#coffee">See the full board</a>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={copyMatch}
+                        className="h-10 rounded-full px-4 text-sm font-medium text-muted-foreground hover:bg-sand/60 hover:text-espresso"
+                      >
+                        {copied ? (
+                          <CopyCheck className="mr-1.5 h-4 w-4 text-sage" aria-hidden />
+                        ) : (
+                          <Copy className="mr-1.5 h-4 w-4" aria-hidden />
+                        )}
+                        {copied ? "Copied — see you at the bar" : "Copy my match"}
                       </Button>
                     </div>
                   </motion.article>

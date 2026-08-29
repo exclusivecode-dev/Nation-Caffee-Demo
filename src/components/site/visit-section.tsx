@@ -3,6 +3,7 @@
 import { MapPin, Phone, Clock, Navigation, Instagram, Facebook } from "lucide-react";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Reveal } from "@/components/site/motion";
+import { OpenStatusPill } from "@/components/site/open-status-pill";
 import { openingHours, location, contact, socials, siteSettings } from "@/content/site";
 import { trackEvent } from "@/lib/analytics";
 
@@ -20,7 +21,7 @@ export function VisitSection() {
     <section id="visit" aria-labelledby="visit-title" className="section-pad scroll-mt-20">
       <div className="container-x">
         <SectionHeading
-          index="09"
+          index="10"
           kicker="Visit"
           title={
             <span id="visit-title">
@@ -82,6 +83,7 @@ export function VisitSection() {
                     </div>
                   ))}
                 </dl>
+                <OpenStatusPill tone="light" className="mt-2.5" />
               </div>
             </div>
 

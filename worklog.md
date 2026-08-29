@@ -89,3 +89,23 @@ Work Log:
 Stage Summary:
 - Complete single-page premium concept shipped; all forms really persist to SQLite via validated APIs; zero fabricated facts (unverified values render as "Ask in store/ask us"); every image replaceable via src/content/images.ts.
 - Known limitations: single route (sandbox), EN-only copy (content layer is localization-ready), indicative 2024–2025 prices marked as such, AI concept imagery awaiting licensed replacement, OSM iframe needs internet.
+---
+Task ID: review-r2 — Styling details + new features (completed)
+Agent: main agent (webDevReview round 2)
+
+Work Log:
+- QA baseline: server 200, no page errors, console warnings only (benign framer-motion scroll-offset notices) → stable, proceeded to enhancements.
+- NEW FEATURE — Live café status: src/lib/cafe-status.ts computes Open/Closed from the verified published hours (Asia/Tashkent UTC+5, Mon–Sat 08–21, Sun 10–21, incl. "closing soon" and next-opening variants); <OpenStatusPill> with pulsing dot in Hero quick-facts + Visit hours block; refreshes every 30 s; hydration-safe.
+- NEW FEATURE — Grind picker on bean products: 5 grind chips (whole/espresso/filter/press/moka) on shop cards; selection flows into the prefilled contact message (verified "ground to order" offer).
+- NEW FEATURE — FAQ section (id=faq, nav+footer wired): 6 honest Q&A in src/content/faq.ts, shadcn Accordion, FAQPage JSON-LD emitted from the same content file (verified: script tags = FAQPage + CafeOrCoffeeShop).
+- NEW FEATURE — "Copy my match" on quiz result: real clipboard write with copied-state feedback.
+- NEW DETAIL — MarqueeBand rhythm strip between hero and menu (6 craft phrases, bean icons, edge mask, seamless loop).
+- NEW DETAIL — Menu dotted leaders: classic board typography (name … price) with caramel hover spine + name color shift; badges moved under description.
+- NEW DETAIL — Scroll progress thread (caramel gradient, 2px under header) + BackToTop floating button (appears past hero).
+- NEW DETAIL — Brand favicon: src/app/icon.svg (cup + steam mark, espresso/caramel), wired via metadata.icons.
+- Renumbered section kickers (FAQ 09, Visit 10, Contact 11); FAQ added to navigation array in site.ts.
+- Verification (agent-browser, desktop+mobile): status pill shows "OPEN NOW — CLOSES AT 21:00" ✓; menu leaders render ✓; FAQ accordion opens ✓; JSON-LD types ✓; grind pick → prefill "…— for french press…" ✓; quiz run (experimental/any/milk/hot) → Bumble 4.4 pts = hand-computed 4.37 ✓; copy button present ✓; progress bar transform animates ✓; back-to-top visible ✓; lint clean ✓; dev.log 200s ✓.
+
+Stage Summary:
+- Site now has 13 sections + marquee + FAQ + live status; all additions stay within the honesty rules (status derived from published hours, FAQ answers sourced, no new unverified claims).
+- Unresolved/next ideas: email delivery for inquiries (needs client SMTP), localization activation (content layer ready), real event dates slot-in, licensed photography swap.

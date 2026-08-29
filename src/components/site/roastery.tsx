@@ -143,10 +143,21 @@ export function RoasterySection() {
   );
 }
 
+const GRIND_OPTIONS = [
+  "Whole beans",
+  "For espresso",
+  "For filter",
+  "For french press",
+  "For moka",
+] as const;
+
 function ProductCard({ product }: { product: ShopProduct }) {
+  const isBeans = product.kind === "beans";
+  const [grind, setGrind] = useState<string>(GRIND_OPTIONS[0]);
+
   return (
     <article className="group flex flex-col overflow-hidden rounded-lg border border-sand bg-card transition-shadow duration-500 hover:shadow-[0_14px_40px_rgba(33,23,17,0.10)]">
-      {product.kind === "beans" ? (
+      {isBeans ? (
         <div className="img-frame aspect-[5/3] rounded-none">
           <Image
             src={product.id === "office-beans" ? "/images/hands-beans.jpg" : "/images/bag-kraft.jpg"}
@@ -209,6 +220,36 @@ function ProductCard({ product }: { product: ShopProduct }) {
           ))}
         </div>
 
+        {/* Grind picker — reflects the real "ground to order" offer */}
+        {isBeans && product.id !== "office-beans" && (
+          <fieldset className="mt-4 border-t border-sand/80 pt-4">
+            <legend className="font-mono text-[0.625rem] uppercase tracking-[0.16em] text-muted-foreground">
+              Pick your grind
+            </legend>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {GRIND_OPTIONS.map((g) => {
+                const active = grind === g;
+                return (
+                  <button
+                    key={g}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setGrind(g)}
+                    className={cn(
+                      "rounded-full border px-2.5 py-1 text-[0.6875rem] font-medium transition-all duration-200",
+                      active
+                        ? "border-espresso bg-espresso text-cream"
+                        : "border-sand-deep/50 text-espresso/60 hover:border-espresso/40 hover:text-espresso"
+                    )}
+                  >
+                    {g}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
+
         <Button
           variant="outline"
           className="mt-5 h-10 w-full rounded-full border-espresso/25 text-sm font-semibold text-espresso hover:bg-espresso hover:text-cream"
@@ -216,7 +257,9 @@ function ProductCard({ product }: { product: ShopProduct }) {
             trackEvent("product_view", { product: product.id });
             prefillContact({
               topic: "shop",
-              message: `Hello! I'd like to ask about "${product.name}" (${product.availability.toLowerCase()}) — current price and availability, please.`,
+              message: isBeans
+                ? `Hello! I'd like to ask about "${product.name}" — ${grind.toLowerCase()}. Current price and availability, please.`
+                : `Hello! I'd like to ask about "${product.name}" (${product.availability.toLowerCase()}) — current price and availability, please.`,
             });
           }}
         >

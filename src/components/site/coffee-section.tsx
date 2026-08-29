@@ -121,46 +121,54 @@ export function CoffeeSection() {
               {visible.map((item) => (
                 <li
                   key={item.id}
-                  className="group grid gap-1 py-5 sm:grid-cols-[1fr_auto] sm:gap-6"
+                  className="group relative py-5 transition-colors duration-300"
                 >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 className="font-display text-lg text-espresso sm:text-xl">
-                        {item.name}
-                      </h3>
-                      {item.volume && (
-                        <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-muted-foreground">
-                          {item.volume}
-                        </span>
-                      )}
-                      {item.signature && (
-                        <span className="rounded-full bg-terracotta/10 px-2 py-0.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-terracotta">
-                          Signature
-                        </span>
-                      )}
-                      {item.badges?.includes("verified listing") && (
-                        <span
-                          className="hidden items-center gap-1 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-sage sm:inline-flex"
-                          title="Name, size and price confirmed in public listings (2024–2025)"
-                        >
-                          <BadgeCheck className="h-3 w-3" aria-hidden />
-                          verified listing
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                      {item.description}
-                    </p>
-                  </div>
-                  <div className="flex items-end sm:justify-end">
+                  {/* hover accent — quiet caramel spine */}
+                  <span
+                    className="absolute inset-y-3 left-0 w-[3px] origin-top scale-y-0 rounded-full bg-caramel/70 transition-transform duration-300 group-hover:scale-y-100"
+                    aria-hidden
+                  />
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pl-0 transition-[padding] duration-300 group-hover:sm:pl-4">
+                    <h3 className="font-display text-lg text-espresso transition-colors duration-300 group-hover:text-terracotta sm:text-xl">
+                      {item.name}
+                    </h3>
+                    {item.volume && (
+                      <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-muted-foreground">
+                        {item.volume}
+                      </span>
+                    )}
+                    {item.signature && (
+                      <span className="rounded-full bg-terracotta/10 px-2 py-0.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-terracotta">
+                        Signature
+                      </span>
+                    )}
+                    {/* dotted leader — the classic board look */}
+                    <span
+                      className="mx-1 hidden min-w-10 flex-1 border-b border-dotted border-sand-deep/70 transition-colors duration-300 group-hover:border-caramel/70 sm:block"
+                      aria-hidden
+                    />
                     <span
                       className={cn(
-                        "font-mono text-sm tracking-wide",
+                        "font-mono text-sm tracking-wide sm:shrink-0",
                         item.priceUzs === undefined && "text-muted-foreground/70"
                       )}
                     >
                       {formatPrice(item.priceUzs)}
                     </span>
+                  </div>
+                  <div className="mt-1 flex max-w-xl flex-wrap items-center gap-x-3 gap-y-1">
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {item.description}
+                    </p>
+                    {item.badges?.includes("verified listing") && (
+                      <span
+                        className="inline-flex items-center gap-1 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-sage"
+                        title="Name, size and price confirmed in public listings (2024–2025)"
+                      >
+                        <BadgeCheck className="h-3 w-3" aria-hidden />
+                        verified listing
+                      </span>
+                    )}
                   </div>
                 </li>
               ))}

@@ -53,6 +53,9 @@ export const metadata: Metadata = {
     description: siteSettings.metaDescription,
   },
   robots: { index: true, follow: true },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+  },
 };
 
 export const viewport: Viewport = {
