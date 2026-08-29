@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { BadgeCheck, FlaskConical, MessageCircle, Search, X } from "lucide-react";
+import { BadgeCheck, FlaskConical, MessageCircle, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { SectionHeading } from "@/components/site/section-heading";
+import { SaveButton } from "@/components/site/save-button";
 import { StaggerGroup, StaggerItem } from "@/components/site/motion";
 import {
   menuItems,
@@ -98,7 +99,7 @@ export function CoffeeSection() {
                     trackEvent("menu_filter", { filter: f.id });
                   }}
                   className={cn(
-                    "group rounded-full border px-4 py-2 text-[0.8125rem] font-medium tracking-wide transition-all duration-300",
+                    "group rounded-full border px-4 py-2 text-[0.8125rem] font-medium tracking-wide transition-all duration-300 active:scale-[0.97]",
                     isActive
                       ? "border-espresso bg-espresso text-cream shadow-sm"
                       : "border-sand-deep/50 bg-transparent text-espresso/70 hover:border-espresso/40 hover:text-espresso"
@@ -177,7 +178,7 @@ export function CoffeeSection() {
               aria-live="polite"
             >
               {visible.map((item) => (
-                <MenuRow key={item.id} item={item} />
+                <MenuRow key={item.id} item={item} odd={visible.indexOf(item) % 2 === 1} />
               ))}
             </motion.ul>
           </AnimatePresence>
@@ -201,14 +202,14 @@ export function CoffeeSection() {
  * One board row: a keyboard-focusable button (opens the detail dialog)
  * with the classic dotted-leader price layout.
  */
-function MenuRow({ item }: { item: (typeof menuItems)[number] }) {
+function MenuRow({ item, odd }: { item: (typeof menuItems)[number]; odd: boolean }) {
   const { t } = useLang();
   const [open, setOpen] = useState(false);
   const category = menuCategories.find((c) => c.id === item.category);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <li className="group relative">
+      <li className={cn("group relative", odd && "bg-parchment/40")}>
         <DialogTrigger asChild>
           <button
             type="button"
@@ -240,6 +241,13 @@ function MenuRow({ item }: { item: (typeof menuItems)[number] }) {
                 aria-hidden
               />
               <PriceTag priceUzs={item.priceUzs} />
+              {/* hover affordance — this row opens a detail dialog */}
+              <span
+                className="ml-1 hidden h-5 w-5 shrink-0 items-center justify-center rounded-full border border-caramel/60 text-caramel opacity-0 transition-all duration-300 delay-75 group-hover:opacity-100 sm:flex"
+                aria-hidden
+              >
+                <Plus className="h-3 w-3" />
+              </span>
             </div>
             <div className="mt-1 flex max-w-xl flex-wrap items-center gap-x-3 gap-y-1">
               <span className="text-sm leading-relaxed text-muted-foreground">
@@ -321,7 +329,12 @@ function MenuRow({ item }: { item: (typeof menuItems)[number] }) {
               <MessageCircle className="mr-1.5 h-4 w-4" aria-hidden />
               {t.coffee.dialog.askCta}
             </Button>
+            <SaveButton kind="menu" id={item.id} name={item.name} />
           </div>
+
+          <p className="rounded-md bg-parchment/70 px-3 py-2 text-[0.6875rem] leading-relaxed text-muted-foreground/80">
+            {t.coffee.savedNote}
+          </p>
 
           <p className="text-[0.6875rem] leading-relaxed text-muted-foreground/70">
             {t.coffee.priceNote}

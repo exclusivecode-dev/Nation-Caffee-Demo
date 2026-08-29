@@ -1,0 +1,1061 @@
+     1→/**
+     2→ * Coffee Nation — bilingual dictionary (EN / RU).
+     3→ * ─────────────────────────────────────────────────────────────
+     4→ * The site launches in English and switches fully to Russian:
+     5→ * navigation, hero, menu, quiz, forms, story, FAQ, footer — everything.
+     6→ * RU matters here: the business's own Instagram voice is Russian, and
+     7→ * so is most of its Tashkent audience.
+     8→ *
+     9→ * Design rules:
+    10→ *  - `en` defines the SHAPE (source of truth); `ru` must match it
+    11→ *    exactly (enforced at type level, including array lengths).
+    12→ *  - Long-form content bodies (menu items, FAQ, chapters, …) live in
+    13→ *    their own content files; Russian equivalents are overrides by `id`
+    14→ *    in i18n-ru-content.ts and are merged with `localize()`.
+    15→ *  - The dictionary may hold formatting functions (prices, pluralized
+    16→ *    lines) so components never branch on language.
+    17→ *  - UZ is the documented next step: add a third dictionary + overrides.
+    18→ */
+    19→
+    20→export type Lang = "en" | "ru";
+    21→
+    22→/** Literal→primitive widening so `ru` can differ in copy, not in shape. */
+    23→type Widen<T> = T extends string
+    24→  ? string
+    25→  : T extends number
+    26→    ? number
+    27→    : T extends boolean
+    28→      ? boolean
+    29→      : T extends (...args: never[]) => unknown
+    30→        ? T
+    31→        : { -readonly [K in keyof T]: Widen<T[K]> };
+    32→
+    33→const en = {
+    34→  docTitle: "Coffee Nation — Specialty coffee, roasted in Tashkent",
+    35→
+    36→  langSwitch: {
+    37→    label: "Language",
+    38→    en: "EN",
+    39→    ru: "РУ",
+    40→  },
+    41→
+    42→  nav: {
+    43→    labels: {
+    44→      coffee: "Coffee",
+    45→      "find-your-cup": "Find your cup",
+    46→      "bean-to-cup": "Craft",
+    47→      roastery: "Beans",
+    48→      space: "Space",
+    49→      story: "Story",
+    50→      learn: "Learn",
+    51→      wholesale: "Wholesale",
+    52→      faq: "FAQ",
+    53→      visit: "Visit",
+    54→    },
+    55→    planVisit: "Plan a visit",
+    56→    sheetTagline: "Tashkent · Est. craft",
+    57→    menuOpenAria: "Open menu",
+    58→    callAria: (phone: string) => `Call Coffee Nation at ${phone}`,
+    59→    phoneNote: "Afrosiab 14/1",
+    60→  },
+    61→
+    62→  hero: {
+    63→    kicker: "Tashkent · Specialty coffee roastery & café",
+    64→    titlePre: "Coffee worth ",
+    65→    titleEm: "exploring",
+    66→    sub: "Roasted in small batches on Afrosiab Street. Poured in a room built for slow mornings, long conversations and curious palates.",
+    67→    ctaPrimary: "Explore the coffee",
+    68→    ctaSecondary: "Meet Coffee Nation",
+    69→    scrollHint: "Scroll for the full story",
+    70→    daysMonSat: "Mon–Sat",
+    71→    daysSun: "Sun",
+    72→  },
+    73→
+    74→  marquee: {
+    75→    phrases: [
+    76→      "Roasted in-house",
+    77→      "Dialed in every morning",
+    78→      "Ground to order",
+    79→      "Masterclasses weekly",
+    80→      "Slow bar, fast smiles",
+    81→      "Books · plants · coffee",
+    82→    ],
+    83→  },
+    84→
+    85→  coffee: {
+    86→    kicker: "The Coffee",
+    87→    titlePre: "Start with the ",
+    88→    titleEm: "cup",
+    89→    titlePost: ".",
+    90→    lede: "Espresso classics, slow filter methods, cold builds and one citrus signature the regulars keep coming back for. This is the board, more or less as it hangs behind the bar.",
+    91→    filters: {
+    92→      all: "All",
+    93→      espresso: "Espresso",
+    94→      filter: "Filter",
+    95→      cold: "Cold",
+    96→      signature: "Signature",
+    97→      "non-coffee": "Not coffee",
+    98→      dessert: "Dessert",
+    99→    },
+   100→    blurbs: {
+   101→      all: "The full board — pick a mood on the left if you already have one.",
+   102→      espresso: "The core of the house roast, pulled short and honest.",
+   103→      filter: "Slow methods for beans that have something to say.",
+   104→      cold: "Cold-built drinks for Tashkent afternoons.",
+   105→      signature: "The experimental side of the bar.",
+   106→      "non-coffee": "For the person across the table who orders cacao.",
+   107→      dessert: "Something small to finish the cup with.",
+   108→    },
+   109→    searchPlaceholder: "Search the menu — “latte”, “tonic”…",
+   110→    searchLabel: "Search the menu",
+   111→    clearSearch: "Clear search",
+   112→    resultsFound: (n: number) => `Found: ${n}`,
+   113→    emptyState: "Nothing matches that — try another word or category.",
+   114→    emptyFilter: "Nothing on this shelf yet — try another category.",
+   115→    priceNote:
+   116→      "Prices collected from public listings (2024–2025) — confirm current prices in store.",
+   117→    askInStore: "Ask in store",
+   118→    priceK: (k: number) => `${k}k UZS`,
+   119→    signatureChip: "Signature",
+   120→    verifiedBadge: "verified listing",
+   121→    verifiedTitle:
+   122→      "Name, size and price confirmed in public listings (2024–2025)",
+   123→    detailsAria: (name: string) => `Details: ${name}`,
+   124→    dialog: {
+   125→      priceLabel: "Price",
+   126→      volumeLabel: "Volume",
+   127→      categoryLabel: "Category",
+   128→      findSimilar: "Find a similar cup",
+   129→      askCta: "Ask about this drink",
+   130→      askMessage: (name: string) =>
+   131→        `Hello! I'd like to ask about "${name}" — current price and availability, please.`,
+   132→    },
+   133→  },
+   134→
+   135→  fyc: {
+   136→    kicker: "Find your cup",
+   137→    titlePre: "Not sure? Let the bar ",
+   138→    titleEm: "read you",
+   139→    titlePost: ".",
+   140→    lede: "Three small questions. Our engine matches your answers against the actual menu — the same way a barista would steer you after one look at your face.",
+   141→    bullets: [
+   142→      "Built on the real menu, not a marketing gimmick",
+   143→      "Honest about intensity, milk and temperature",
+   144→      "Every answer stays in your browser session only",
+   145→    ],
+   146→    stepOf: (step: string, total: string) => `Step ${step} / ${total}`,
+   147→    tasteQuestion: "What should the cup lean towards?",
+   148→    tastes: {
+   149→      chocolate: { label: "Rich & chocolatey", hint: "Cocoa, nuts, round body" },
+   150→      fruity: { label: "Fruity & bright", hint: "Berries, citrus, sparkle" },
+   151→      floral: { label: "Floral & delicate", hint: "Jasmine, honey, tea-like" },
+   152→      sweet: { label: "Sweet & balanced", hint: "Caramel, gentle, easy" },
+   153→      experimental: { label: "Something unusual", hint: "Surprise me, I'm curious" },
+   154→    },
+   155→    brewQuestion: "How do you like it brewed?",
+   156→    brews: {
+   157→      espresso: { label: "Espresso-based", hint: "Machine at the counter" },
+   158→      filter: { label: "Filter / batch", hint: "Brewed by the pot" },
+   159→      frenchpress: { label: "French press", hint: "Immersed & full-bodied" },
+   160→      pourover: { label: "Pour over", hint: "One slow cup" },
+   161→      any: { label: "Doesn't matter", hint: "Taste decides, not method" },
+   162→    },
+   163→    finalQuestion: "Two last things.",
+   164→    milkQuestion: "Where do you stand on milk?",
+   165→    milkYes: "Yes to milk",
+   166→    milkNo: "Black, please",
+   167→    tempQuestion: "Temperature?",
+   168→    tempHot: "Hot is fine",
+   169→    tempCold: "Something cold",
+   170→    back: "Back",
+   171→    continue: "Continue",
+   172→    findCta: "Find my cup",
+   173→    loadingTitle: "Reading the roast logs…",
+   174→    loadingSub: "Matching your answers against the menu.",
+   175→    error:
+   176→      "The taste engine didn't answer. Check your connection and try again — or just ask at the bar, we love this game.",
+   177→    yourMatch: "Your match",
+   178→    startOver: "Start over",
+   179→    topMatch: (score: string) => `Top match · ${score} pts`,
+   180→    metaTemp: { cold: "Cold", hot: "Hot", either: "Hot or cold" },
+   181→    metaMilk: { with: "Milk-forward", either: "Milk optional", without: "No milk needed" },
+   182→    intensity: ["Very gentle", "Gentle", "Medium", "Bold", "Intense"],
+   183→    comeTaste: "Come taste it",
+   184→    seeBoard: "See the full board",
+   185→    copyMyMatch: "Copy my match",
+   186→    copied: "Copied — see you at the bar",
+   187→    alsoWorth: "Also worth trying",
+   188→    copyText: (name: string, tagline: string, alternates: string) =>
+   189→      [
+   190→        `My Coffee Nation match: ${name} — ${tagline}.`,
+   191→        alternates ? `Also worth trying: ${alternates}.` : "",
+   192→        `Find yours at Coffee Nation, Afrosiab 14/1, Tashkent ☕`,
+   193→      ]
+   194→        .filter(Boolean)
+   195→        .join(" "),
+   196→  },
+   197→
+   198→  btc: {
+   199→    kicker: "From bean to cup",
+   200→    titlePre: "Five steps. ",
+   201→    titleEm: "Zero shortcuts.",
+   202→    lede: "The distance between a green seed and the cup in your hands is the whole craft. Here is how Coffee Nation walks it — every day, in that order.",
+   203→    stages: {
+   204→      "01": {
+   205→        title: "Source",
+   206→        heading: "Green coffee, chosen by taste",
+   207→        body: "Lots are picked the slow way — cupped, compared, argued over — never ordered off a price list. If a harvest doesn't taste like the last one, we say so and adjust.",
+   208→      },
+   209→      "02": {
+   210→        title: "Roast",
+   211→        heading: "Small batches, honest profiles",
+   212→        body: "Roasting happens in-house, in batches small enough to correct mid-run. Every profile is drawn around the lot in the drum — not around a fixed number.",
+   213→      },
+   214→      "03": {
+   215→        title: "Grind",
+   216→        heading: "Ground for the method",
+   217→        body: "Espresso, moka, press, pour over — grind size decides everything. Buy beans to take home and we grind them for exactly the way you brew.",
+   218→      },
+   219→      "04": {
+   220→        title: "Brew",
+   221→        heading: "Recipes, dialed in daily",
+   222→        body: "Every morning starts the same way: dial in, taste, adjust. The bar runs on recipes written in grams and seconds — so your cup tastes the same on Tuesday as it did on Saturday.",
+   223→      },
+   224→      "05": {
+   225→        title: "Cup",
+   226→        heading: "And then — the point",
+   227→        body: "All of that craft exists for one quiet moment: the first sip. Warm cup, right room, no rush. That part has been the plan all along.",
+   228→      },
+   229→    },
+   230→  },
+   231→
+   232→  roastery: {
+   233→    kicker: "Roastery & shop",
+   234→    titlePre: "Take the roast ",
+   235→    titleEm: "home",
+   236→    titlePost: ".",
+   237→    lede: "Everything we pour at the bar, you can carry out the door — beans ground to your method, brew gear from the shelf, and advice that comes free with both.",
+   238→    bannerKicker: "The roastery · same room as the bar",
+   239→    principles: [
+   240→      {
+   241→        title: "Small batches",
+   242→        body: "Roasted in-house, in batches small enough to taste-correct every single run.",
+   243→      },
+   244→      {
+   245→        title: "Ground to order",
+   246→        body: "Buy beans for home and we grind them for your exact method — espresso, moka, press, pour over.",
+   247→      },
+   248→      {
+   249→        title: "Rotating roast",
+   250→        body: "The batch brew and filter selection change as new lots come in. Ask what's on the bar this week.",
+   251→      },
+   252→    ],
+   253→    filters: { all: "Everything", beans: "Beans", equipment: "Equipment" },
+   254→    productTypeAria: "Product type",
+   255→    grindLegend: "Pick your grind",
+   256→    grinds: {
+   257→      whole: "Whole beans",
+   258→      espresso: "For espresso",
+   259→      filter: "For filter",
+   260→      press: "For french press",
+   261→      moka: "For moka",
+   262→    },
+   263→    askAboutThis: "Ask about this",
+   264→    shopNote:
+   265→      "Stock rotates with the roast schedule. Current origins and prices are confirmed in store or over the phone.",
+   266→    askBeans: (name: string, grind: string) =>
+   267→      `Hello! I'd like to ask about "${name}" — ${grind.toLowerCase()}. Current price and availability, please.`,
+   268→    askOther: (name: string, availability: string) =>
+   269→      `Hello! I'd like to ask about "${name}" (${availability.toLowerCase()}) — current price and availability, please.`,
+   270→  },
+   271→
+   272→  space: {
+   273→    kicker: "The Space",
+   274→    titlePre: "A room that lets you ",
+   275→    titleEm: "stay",
+   276→    titlePost: ".",
+   277→    lede: "Wooden tables under big light, bookshelves that actually get read, plants that clearly belong to someone. People come to drink well — and stay to think, talk, study or do absolutely nothing.",
+   278→    quoteSource: "— how the team describes the place on Instagram",
+   279→    moods: [
+   280→      {
+   281→        title: "Read something",
+   282→        body: "Shelves of books by the wall — bring yours back, swap one, or lose an afternoon in someone else's.",
+   283→      },
+   284→      {
+   285→        title: "Work calmly",
+   286→        body: "Tables that welcome laptops, sockets within reach, and coffee refills that understand deadlines.",
+   287→      },
+   288→      {
+   289→        title: "Sit with plants",
+   290→        body: "Greenery everywhere the light lands. It changes the acoustics of a room, honestly.",
+   291→      },
+   292→      {
+   293→        title: "Talk to strangers",
+   294→        body: "The counter is close to the tables. Coffee questions get real answers, and answers become conversations.",
+   295→      },
+   296→    ],
+   297→  },
+   298→
+   299→  story: {
+   300→    kicker: "Our story",
+   301→    titlePre: "It started with a ",
+   302→    titleEm: "question",
+   303→    titlePost: ".",
+   304→    lede: "Coffee Nation wasn't designed in a boardroom. It grew the way good coffee does — slowly, with attention, one honest decision at a time.",
+   305→    figcaption: "Tastings at the roastery — where every roast decision gets argued out.",
+   306→    signalsNote:
+   307→      "Numbers above are real and dated. We believe sources belong next to statistics.",
+   308→  },
+   309→
+   310→  learn: {
+   311→    kicker: "Learn",
+   312→    titlePre: "Coffee is a skill. ",
+   313→    titleEm: "Borrow ours.",
+   314→    intro:
+   315→      "Masterclasses are a regular part of the week here — for people who are simply curious and for people who pull shots for a living. Formats below are real; dates are announced on Instagram.",
+   316→    eventSlot: "Next dates: announced on Instagram — spots are limited per group.",
+   317→    askDates: "Ask about dates",
+   318→    cta: "Dates and seats are announced on Instagram — or just ask and we'll tell you what's coming up.",
+   319→    audiences: {
+   320→      curious: "For the curious",
+   321→      "home barista": "Home baristas",
+   322→      professional: "Professionals",
+   323→    },
+   324→    difficulties: {
+   325→      "First cup": "First cup",
+   326→      "Getting serious": "Getting serious",
+   327→      Professional: "Professional",
+   328→    },
+   329→    askMessage: (title: string) =>
+   330→      `Hello! I'd like to know about the next "${title}" masterclass — dates, spots and price, please.`,
+   331→  },
+   332→
+   333→  wholesale: {
+   334→    kicker: "Wholesale",
+   335→    titlePre: "Your counter, ",
+   336→    titleEm: "our roast",
+   337→    titlePost: ".",
+   338→    intro:
+   339→      "We supply roasted coffee, equipment knowledge and barista training to cafés, restaurants and offices across Tashkent.",
+   340→    audiences: ["Cafés", "Restaurants", "Offices", "Hotels & hospitality"],
+   341→    howItWorks: "How it works",
+   342→    quote: "“We answer during opening hours.”",
+   343→    quoteSub: "Urgent? Call the bar directly — a human picks up, not a menu.",
+   344→    formKicker: "Wholesale inquiry",
+   345→    formTitle: "Tell us about your business.",
+   346→    businessTypes: {
+   347→      cafe: "Café / coffee shop",
+   348→      restaurant: "Restaurant",
+   349→      office: "Office",
+   350→      hotel: "Hotel / hospitality",
+   351→      other: "Something else",
+   352→    },
+   353→    volumes: {
+   354→      "under-10kg": "Under 10 kg / month",
+   355→      "10-50kg": "10 – 50 kg / month",
+   356→      "50-100kg": "50 – 100 kg / month",
+   357→      "over-100kg": "Over 100 kg / month",
+   358→      "not-sure": "Not sure yet",
+   359→    },
+   360→    typePlaceholder: "Choose one",
+   361→    volumePlaceholder: "Roughly how much coffee?",
+   362→    businessLabel: "Business type",
+   363→    volumeLabel: "Expected volume",
+   364→    interestsQuestion: "What are you interested in?",
+   365→    interests: {
+   366→      beans: "Beans",
+   367→      grinding: "Grinding",
+   368→      equipment: "Equipment",
+   369→      training: "Training",
+   370→      "barista-support": "Barista support",
+   371→    },
+   372→    aboutSetupLabel: "About your setup",
+   373→    aboutSetupPh:
+   374→      "Your machine(s), how many cups a day, what you pour now — anything helps.",
+   375→    directNote: "Straight to the roastery's inbox — no call centers involved.",
+   376→    sendCta: "Send inquiry",
+   377→    successTitle: "Inquiry received.",
+   378→    successBody:
+   379→      "Thank you — it's in our book. Expect a reply during opening hours, usually within the day. Want to speed things up? Call the bar directly.",
+   380→  },
+   381→
+   382→  faq: {
+   383→    kicker: "Good to know",
+   384→    titlePre: "Questions people ",
+   385→    titleEm: "actually ask",
+   386→    titlePost: ".",
+   387→    lede: "The short version of what we answer at the counter every day. Anything missing — call, DM, or use the form below.",
+   388→  },
+   389→
+   390→  visit: {
+   391→    kicker: "Visit",
+   392→    titlePre: "Come as you are. ",
+   393→    titleEm: "Leave caffeinated.",
+   394→    lede: "One address, one room, one roastery. Behind the former Hotel Russia, a short walk from Oybek metro — look for the smell of roast in the morning.",
+   395→    addressLabel: "Address",
+   396→    hoursLabel: "Hours",
+   397→    days: {
+   398→      "Monday — Saturday": "Monday — Saturday",
+   399→      Sunday: "Sunday",
+   400→    },
+   401→    callUs: "Call us",
+   402→    faster: "Faster than any form",
+   403→    dmsOpen: "DMs open during opening hours",
+   404→    localTimeLabel: "Local time in Tashkent",
+   405→    transitNote: (transit: string) => transit,
+   406→  },
+   407→
+   408→  contact: {
+   409→    kicker: "Contact",
+   410→    titlePre: "Write to us. ",
+   411→    titleEm: "We actually read.",
+   412→    lede: "A question about beans, an event idea, a collaboration, or just a thank-you note for the barista — it all lands in the same attentive inbox.",
+   413→    whatsThis: "What's this about?",
+   414→    topics: {
+   415→      general: "General",
+   416→      wholesale: "Wholesale",
+   417→      events: "Events & masterclasses",
+   418→      collaboration: "Collaboration",
+   419→      shop: "Coffee & shop",
+   420→    },
+   421→    sendCta: "Send message",
+   422→    successTitle: "Message sent.",
+   423→    successBody:
+   424→      "Thank you — it's in our book and we'll reply during opening hours, usually within the day. If it's urgent, the phone is faster.",
+   425→  },
+   426→
+   427→  forms: {
+   428→    nameLabel: "Your name",
+   429→    namePh: "How should we address you?",
+   430→    namePhShort: "Marat",
+   431→    emailLabel: "Email",
+   432→    businessEmailPh: "you@business.uz",
+   433→    phoneLabel: "Phone",
+   434→    phonePh: "+998 … (if you prefer a call back)",
+   435→    phonePhShort: "+998 …",
+   436→    messageLabel: "Message",
+   437→    messagePh: "Write freely — we read everything.",
+   438→    businessNameLabel: "Business name",
+   439→    businessNamePh: "Café on the corner",
+   440→    consent:
+   441→      "I agree that this inquiry and my contact details may be stored so the team can answer me. Nothing is shared with third parties.",
+   442→    optional: "optional",
+   443→    sending: "Sending…",
+   444→    sendAnother: "Send another message",
+   445→    topError: "A couple of fields need attention — see the marks below.",
+   446→    networkError:
+   447→      "Network trouble — your message didn't leave the building. Try again, or call us.",
+   448→    genericError: "Something went wrong. Please try again.",
+   449→    responseNote: "We answer during opening hours — usually within the day.",
+   450→  },
+   451→
+   452→  status: {
+   453→    openShort: "Open now",
+   454→    closedShort: "Closed",
+   455→    open: (time: string) => `Open now — closes at ${time}`,
+   456→    closingSoon: (time: string) => `Open now — last pour before ${time}`,
+   457→    opensToday: (time: string) => `Opens today at ${time}`,
+   458→    opensTomorrow: (time: string) => `Opens tomorrow at ${time}`,
+   459→    title: "Computed from published opening hours · Asia/Tashkent",
+   460→  },
+   461→
+   462→  footer: {
+   463→    explore: "Explore",
+   464→    hours: "Hours",
+   465→    findUs: "Find us",
+   466→    yandexLink: "Open in Yandex Maps",
+   467→    builtLine: "Concept v1 · Built with care in Tashkent",
+   468→    aboutLine:
+   469→      "Specialty coffee, roasted in Tashkent. Your ideal place for coffee experiments and enjoyment — Afrosiab Street 14/1.",
+   470→    conceptShort: "Independent design concept — not the official website.",
+   471→  },
+   472→
+   473→  concept: {
+   474→    trigger: "About this concept",
+   475→    title: "About this concept",
+   476→    intro:
+   477→      "This website is an independent design concept created for demonstration. It is not an official Coffee Nation website, and no partnership or approval is implied. It was built as a proposal: “here is what a more immersive digital experience for Coffee Nation could feel like.”",
+   478→    imagery: {
+   479→      kicker: "Imagery",
+   480→      body: "All photography on this site is AI-generated concept imagery — none of it is a photograph of Coffee Nation, its space or its people. Each image is mapped in one file and can be swapped for the business's own photography without touching any component.",
+   481→    },
+   482→    facts: {
+   483→      kicker: "Facts & prices",
+   484→      body: "Address, phone, hours, social profiles and menu items were collected from public listings and the business's own profiles (2024–2025). Prices are indicative and marked as such. No testimonials, awards or statistics were invented.",
+   485→    },
+   486→    custom: {
+   487→      kicker: "Customization",
+   488→      body: "Menu, products, story, contact details, colors and imagery live in a single structured content layer — the whole site can be re-skinned or updated without redesigning it.",
+   489→    },
+   490→  },
+   491→
+   492→  mobileBar: {
+   493→    label: "Quick actions",
+   494→    findCup: "Find your cup",
+   495→    call: "Call",
+   496→    map: "Map",
+   497→  },
+   498→
+   499→  a11y: {
+   500→    skipToContent: "Skip to content",
+   501→    backToTop: "Back to top",
+   502→    printMenu: "Print the menu",
+   503→  },
+   504→} as const;
+   505→
+   506→export type UiStrings = Widen<typeof en>;
+   507→
+   508→// ────────────────────────────────────────────────────────────────────────
+   509→//  Russian dictionary — the brand's own audience speaks RU
+   510→// ────────────────────────────────────────────────────────────────────────
+   511→
+   512→const ru: UiStrings = {
+   513→  docTitle: "Coffee Nation — спешелти-кофе, обжаренный в Ташкенте",
+   514→
+   515→  langSwitch: {
+   516→    label: "Язык",
+   517→    en: "EN",
+   518→    ru: "РУ",
+   519→  },
+   520→
+   521→  nav: {
+   522→    labels: {
+   523→      coffee: "Кофе",
+   524→      "find-your-cup": "Своя чашка",
+   525→      "bean-to-cup": "Ремесло",
+   526→      roastery: "Зерно",
+   527→      space: "Пространство",
+   528→      story: "История",
+   529→      learn: "Мастер-классы",
+   530→      wholesale: "Опт",
+   531→      faq: "Вопросы",
+   532→      visit: "Визит",
+   533→    },
+   534→    planVisit: "Как нас найти",
+   535→    sheetTagline: "Ташкент · ремесло в основе",
+   536→    menuOpenAria: "Открыть меню",
+   537→    callAria: (phone: string) => `Позвонить в Coffee Nation: ${phone}`,
+   538→    phoneNote: "Афросиаб, 14/1",
+   539→  },
+   540→
+   541→  hero: {
+   542→    kicker: "Ташкент · спешелти-обжарка и кофейня",
+   543→    titlePre: "Кофе, который хочется ",
+   544→    titleEm: "исследовать",
+   545→    sub: "Обжариваем малыми партиями на Афросиаб, 14/1. Наливаем в зале, созданном для медленных утр, долгих разговоров и любопытных вкусов.",
+   546→    ctaPrimary: "Смотреть кофе",
+   547→    ctaSecondary: "Познакомиться ближе",
+   548→    scrollHint: "Листайте — вся история ниже",
+   549→    daysMonSat: "Пн–Сб",
+   550→    daysSun: "Вс",
+   551→  },
+   552→
+   553→  marquee: {
+   554→    phrases: [
+   555→      "Обжарка на месте",
+   556→      "Калибруем каждое утро",
+   557→      "Мелем под заказ",
+   558→      "Мастер-классы каждую неделю",
+   559→      "Медленный бар, быстрые улыбки",
+   560→      "Книги · растения · кофе",
+   561→    ],
+   562→  },
+   563→
+   564→  coffee: {
+   565→    kicker: "Кофе",
+   566→    titlePre: "Начните с ",
+   567→    titleEm: "чашки",
+   568→    titlePost: ".",
+   569→    lede: "Классика на эспрессо, медленные фильтры, холодные сборки и один цитрусовый фирменный, за которым возвращаются постоянники. Это доска — примерно как она висит за баром.",
+   570→    filters: {
+   571→      all: "Всё",
+   572→      espresso: "Эспрессо",
+   573→      filter: "Фильтр",
+   574→      cold: "Холод",
+   575→      signature: "Фирменные",
+   576→      "non-coffee": "Не кофе",
+   577→      dessert: "Десерты",
+   578→    },
+   579→    blurbs: {
+   580→      all: "Вся доска — выберите настроение слева, если оно у вас уже есть.",
+   581→      espresso: "Основа хаус-обжарки — коротко и честно.",
+   582→      filter: "Медленные методы для зерна, которому есть что сказать.",
+   583→      cold: "Холодные сборки для ташкентских послеобедий.",
+   584→      signature: "Экспериментальная сторона стойки.",
+   585→      "non-coffee": "Для человека напротив, который заказывает какао.",
+   586→      dessert: "Что-то маленькое на финише чашки.",
+   587→    },
+   588→    searchPlaceholder: "Найти в меню — «латте», «тоник»…",
+   589→    searchLabel: "Поиск по меню",
+   590→    clearSearch: "Сбросить поиск",
+   591→    resultsFound: (n: number) => `Найдено: ${n}`,
+   592→    emptyState: "По запросу ничего не нашлось — попробуйте другое слово или категорию.",
+   593→    emptyFilter: "На этой полке пока пусто — попробуйте другую категорию.",
+   594→    priceNote: "Цены собраны из публичных листингов (2024–2025) — актуальные уточняйте в зале.",
+   595→    askInStore: "Спросите в зале",
+   596→    priceK: (k: number) => `${k} тыс. сум`,
+   597→    signatureChip: "Фирменный",
+   598→    verifiedBadge: "подтверждено листингом",
+   599→    verifiedTitle: "Название, объём и цена подтверждены публичными листингами (2024–2025)",
+   600→    detailsAria: (name: string) => `Подробнее: ${name}`,
+   601→    dialog: {
+   602→      priceLabel: "Цена",
+   603→      volumeLabel: "Объём",
+   604→      categoryLabel: "Категория",
+   605→      findSimilar: "Подобрать похожую чашку",
+   606→      askCta: "Спросить об этом напитке",
+   607→      askMessage: (name: string) =>
+   608→        `Здравствуйте! Хочу спросить про «${name}» — актуальную цену и наличие, пожалуйста.`,
+   609→    },
+   610→  },
+   611→
+   612→  fyc: {
+   613→    kicker: "Своя чашка",
+   614→    titlePre: "Не уверены? Пусть стойка ",
+   615→    titleEm: "прочтёт вас",
+   616→    titlePost: ".",
+   617→    lede: "Три коротких вопроса. Наш движок сверяет ответы с настоящим меню — как бариста, который с одного взгляда понимает, что вам налить.",
+   618→    bullets: [
+   619→      "Построено на реальном меню, без маркетинговых трюков",
+   620→      "Честно про крепость, молоко и температуру",
+   621→      "Ответы остаются только в вашей сессии браузера",
+   622→    ],
+   623→    stepOf: (step: string, total: string) => `Шаг ${step} / ${total}`,
+   624→    tasteQuestion: "К чему должна тяготеть чашка?",
+   625→    tastes: {
+   626→      chocolate: { label: "Насыщенный и шоколадный", hint: "Какао, орехи, округлое тело" },
+   627→      fruity: { label: "Фруктовый и яркий", hint: "Ягоды, цитрус, искра" },
+   628→      floral: { label: "Цветочный и деликатный", hint: "Жасмин, мёд, чайность" },
+   629→      sweet: { label: "Сладкий и сбалансированный", hint: "Карамель, мягко, просто" },
+   630→      experimental: { label: "Что-нибудь необычное", hint: "Удивите меня — я любопытный" },
+   631→    },
+   632→    brewQuestion: "Как любите заваривать?",
+   633→    brews: {
+   634→      espresso: { label: "На эспрессо", hint: "Машина за стойкой" },
+   635→      filter: { label: "Фильтр / капельница", hint: "Заварено объёмом" },
+   636→      frenchpress: { label: "Френч-пресс", hint: "Настаивается, плотное тело" },
+   637→      pourover: { label: "Пуровер", hint: "Одна неспешная чашка" },
+   638→      any: { label: "Не важно", hint: "Решает вкус, а не метод" },
+   639→    },
+   640→    finalQuestion: "И два последних вопроса.",
+   641→    milkQuestion: "Как вы относитесь к молоку?",
+   642→    milkYes: "С молоком",
+   643→    milkNo: "Чёрный, пожалуйста",
+   644→    tempQuestion: "Температура?",
+   645→    tempHot: "Горячее — отлично",
+   646→    tempCold: "Что-нибудь холодное",
+   647→    back: "Назад",
+   648→    continue: "Дальше",
+   649→    findCta: "Найти мою чашку",
+   650→    loadingTitle: "Сверяемся с журналами обжарки…",
+   651→    loadingSub: "Подбираем по настоящему меню.",
+   652→    error:
+   653→      "Движок вкуса не отвечает. Проверьте связь и попробуйте ещё раз — или спросите у стойки, мы обожаем эту игру.",
+   654→    yourMatch: "Ваше совпадение",
+   655→    startOver: "Начать заново",
+   656→    topMatch: (score: string) => `Топ-совпадение · ${score} балла`,
+   657→    metaTemp: { cold: "Холодный", hot: "Горячий", either: "Горячий или холодный" },
+   658→    metaMilk: { with: "Молочный", either: "Молоко по желанию", without: "Без молока" },
+   659→    intensity: ["Очень мягкий", "Мягкий", "Средний", "Насыщенный", "Интенсивный"],
+   660→    comeTaste: "Прийти попробовать",
+   661→    seeBoard: "Вся кофейная доска",
+   662→    copyMyMatch: "Скопировать совпадение",
+   663→    copied: "Скопировано — ждём у стойки",
+   664→    alsoWorth: "Ещё стоит попробовать",
+   665→    copyText: (name: string, tagline: string, alternates: string) =>
+   666→      [
+   667→        `Моё совпадение в Coffee Nation: ${name} — ${tagline}.`,
+   668→        alternates ? `Ещё стоит попробовать: ${alternates}.` : "",
+   669→        `Найдите своё: Coffee Nation, Афросиаб 14/1, Ташкент ☕`,
+   670→      ]
+   671→        .filter(Boolean)
+   672→        .join(" "),
+   673→  },
+   674→
+   675→  btc: {
+   676→    kicker: "От зерна к чашке",
+   677→    titlePre: "Пять шагов. ",
+   678→    titleEm: "Ноль коротких путей.",
+   679→    lede: "Расстояние между зелёным зерном и чашкой в ваших руках — это всё ремесло. Вот как Coffee Nation проходит его — каждый день и именно в этом порядке.",
+   680→    stages: {
+   681→      "01": {
+   682→        title: "Отбор",
+   683→        heading: "Зелёное зерно, выбранное вкусом",
+   684→        body: "Лоты отбираем медленно — каппинг, сравнение, споры — никогда «по прайсу». Если новый урожай не похож на прошлый по вкусу, мы говорим об этом вслух и корректируемся.",
+   685→      },
+   686→      "02": {
+   687→        title: "Обжарка",
+   688→        heading: "Малые партии, честные профили",
+   689→        body: "Обжариваем сами, партиями, достаточно малыми, чтобы править прямо в процессе. Каждый профиль рисуется вокруг лота в барабане — а не вокруг фиксированной цифры.",
+   690→      },
+   691→      "03": {
+   692→        title: "Помол",
+   693→        heading: "Помол под способ",
+   694→        body: "Эспрессо, мока, пресс, пуровер — размер помола решает всё. Покупаете зерно домой — смелем ровно под то, как вы варите.",
+   695→      },
+   696→      "04": {
+   697→        title: "Заваривание",
+   698→        heading: "Рецепты, настроенные ежедневно",
+   699→        body: "Каждое утро начинается одинаково: настройка, дегустация, правка. Стойка живёт по рецептам в граммах и секундах — чтобы ваша чашка во вторник была как в субботу.",
+   700→      },
+   701→      "05": {
+   702→        title: "Чашка",
+   703→        heading: "И дальше — ради чего всё",
+   704→        body: "Всё это ремесло существует ради одного тихого момента: первого глотка. Тёплая чашка, правильный зал, никакой спешки. Это и был план с самого начала.",
+   705→      },
+   706→    },
+   707→  },
+   708→
+   709→  roastery: {
+   710→    kicker: "Обжарка и магазин",
+   711→    titlePre: "Заберите обжарку ",
+   712→    titleEm: "домой",
+   713→    titlePost: ".",
+   714→    lede: "Всё, что наливаем за стойкой, можно унести с собой: зерно с помолом под ваш метод, девайсы с полки и советы — бесплатно в комплекте к обоим.",
+   715→    bannerKicker: "Обжарка · в одном зале с баром",
+   716→    principles: [
+   717→      {
+   718→        title: "Малые партии",
+   719→        body: "Обжариваем сами, партиями, достаточно малыми, чтобы пробовать и править каждый запуск.",
+   720→      },
+   721→      {
+   722→        title: "Помол под заказ",
+   723→        body: "Покупаете зерно домой — смелем ровно под ваш способ: эспрессо, мока, пресс, пуровер.",
+   724→      },
+   725→      {
+   726→        title: "Обжарка по сезону",
+   727→        body: "Батч-брю и фильтр-выбор меняются с приходом новых лотов. Спросите, что на стойке на этой неделе.",
+   728→      },
+   729→    ],
+   730→    filters: { all: "Всё", beans: "Зерно", equipment: "Оборудование" },
+   731→    productTypeAria: "Тип товара",
+   732→    grindLegend: "Выберите помол",
+   733→    grinds: {
+   734→      whole: "В зерне",
+   735→      espresso: "Для эспрессо",
+   736→      filter: "Для фильтра",
+   737→      press: "Для френч-пресса",
+   738→      moka: "Для моки",
+   739→    },
+   740→    askAboutThis: "Спросить об этом",
+   741→    shopNote:
+   742→      "Ассортимент меняется вместе с графиком обжарки. Актуальные происхождения и цены подтверждаем в зале или по телефону.",
+   743→    askBeans: (name: string, grind: string) =>
+   744→      `Здравствуйте! Хочу спросить про «${name}» — ${grind.toLowerCase()}. Актуальная цена и наличие, пожалуйста.`,
+   745→    askOther: (name: string, availability: string) =>
+   746→      `Здравствуйте! Хочу спросить про «${name}» (${availability.toLowerCase()}) — актуальная цена и наличие, пожалуйста.`,
+   747→  },
+   748→
+   749→  space: {
+   750→    kicker: "Пространство",
+   751→    titlePre: "Зал, в котором хочется ",
+   752→    titleEm: "остаться",
+   753→    titlePost: ".",
+   754→    lede: "Деревянные столы под большим светом, книжные полки, которыми правда пользуются, растения, у которых явно есть хозяин. Люди приходят пить хорошо — и остаются думать, болтать, учиться или совершенно ничего не делать.",
+   755→    quoteSource: "— как команда описывает место в Instagram",
+   756→    moods: [
+   757→      {
+   758→        title: "Почитать",
+   759→        body: "Полки книг у стены — принесите свою обратно, обменяйте или потеряйте вечер в чужой истории.",
+   760→      },
+   761→      {
+   762→        title: "Поработать спокойно",
+   763→        body: "Столы, дружелюбные к ноутбукам, розетки в пределах руки и кофе, который понимает дедлайны.",
+   764→      },
+   765→      {
+   766→        title: "Посидеть с растениями",
+   767→        body: "Зелень всюду, куда падает свет. Она, честно, меняет акустику зала.",
+   768→      },
+   769→      {
+   770→        title: "Поговорить с незнакомцами",
+   771→        body: "Стойка близко к столам. Вопросы о кофе получают настоящие ответы, а ответы превращаются в разговоры.",
+   772→      },
+   773→    ],
+   774→  },
+   775→
+   776→  story: {
+   777→    kicker: "Наша история",
+   778→    titlePre: "Всё началось с ",
+   779→    titleEm: "вопроса",
+   780→    titlePost: ".",
+   781→    lede: "Coffee Nation не придумали в переговорке. Он вырос, как растёт хороший кофе — медленно, со вниманием, по одному честному решению за раз.",
+   782→    figcaption:
+   783→      "Дегустации у обжарки — здесь каждое решение по профилю доказывают на вкус.",
+   784→    signalsNote:
+   785→      "Числа выше — настоящие, с датами и источниками. Мы верим, что источник живёт рядом со статистикой.",
+   786→  },
+   787→
+   788→  learn: {
+   789→    kicker: "Мастер-классы",
+   790→    titlePre: "Кофе — это навык. ",
+   791→    titleEm: "Пользуйтесь нашим.",
+   792→    intro:
+   793→      "Мастер-классы — регулярная часть недели у нас: и для тех, кто просто любопытен, и для тех, кто тянет шоты на жизнь. Форматы ниже — настоящие; даты анонсируем в Instagram.",
+   794→    eventSlot: "Ближайшие даты: анонсируем в Instagram — мест в группе немного.",
+   795→    askDates: "Спросить о датах",
+   796→    cta: "Даты и места объявляем в Instagram — или просто спросите, расскажем, что готовится.",
+   797→    audiences: {
+   798→      curious: "Для любопытных",
+   799→      "home barista": "Домашним бариста",
+   800→      professional: "Профи",
+   801→    },
+   802→    difficulties: {
+   803→      "First cup": "Первая чашка",
+   804→      "Getting serious": "Углубляемся",
+   805→      Professional: "Профи",
+   806→    },
+   807→    askMessage: (title: string) =>
+   808→      `Здравствуйте! Хочу узнать о ближайшем мастер-классе «${title}» — даты, места и цена, пожалуйста.`,
+   809→  },
+   810→
+   811→  wholesale: {
+   812→    kicker: "Опт",
+   813→    titlePre: "Ваша стойка, ",
+   814→    titleEm: "наша обжарка",
+   815→    titlePost: ".",
+   816→    intro:
+   817→      "Поставляем обжаренный кофе, знания по оборудованию и обучение бариста кофейням, ресторанам и офисам по всему Ташкенту.",
+   818→    audiences: ["Кофейни", "Рестораны", "Офисы", "Отели и гостеприимство"],
+   819→    howItWorks: "Как это работает",
+   820→    quote: "«Отвечаем в часы работы.»",
+   821→    quoteSub: "Срочно? Позвоните напрямую в бар — трубку возьмёт человек, а не меню.",
+   822→    formKicker: "Оптовая заявка",
+   823→    formTitle: "Расскажите о вашем заведении.",
+   824→    businessTypes: {
+   825→      cafe: "Кофейня",
+   826→      restaurant: "Ресторан",
+   827→      office: "Офис",
+   828→      hotel: "Отель / гостеприимство",
+   829→      other: "Другое",
+   830→    },
+   831→    volumes: {
+   832→      "under-10kg": "Меньше 10 кг / мес",
+   833→      "10-50kg": "10 – 50 кг / мес",
+   834→      "50-100kg": "50 – 100 кг / мес",
+   835→      "over-100kg": "Больше 100 кг / мес",
+   836→      "not-sure": "Пока не знаем",
+   837→    },
+   838→    typePlaceholder: "Выберите",
+   839→    volumePlaceholder: "Примерно сколько кофе?",
+   840→    businessLabel: "Тип заведения",
+   841→    volumeLabel: "Ожидаемый объём",
+   842→    interestsQuestion: "Что вам интересно?",
+   843→    interests: {
+   844→      beans: "Зерно",
+   845→      grinding: "Помол",
+   846→      equipment: "Оборудование",
+   847→      training: "Обучение",
+   848→      "barista-support": "Поддержка бариста",
+   849→    },
+   850→    aboutSetupLabel: "О вашей точке",
+   851→    aboutSetupPh:
+   852→      "Ваша машина(-ы), сколько чашек в день, что наливаете сейчас — любая деталь поможет.",
+   853→    directNote: "Напрямую в почту обжарки — без колл-центров.",
+   854→    sendCta: "Отправить заявку",
+   855→    successTitle: "Заявка получена.",
+   856→    successBody:
+   857→      "Спасибо — она у нас в книге. Ответим в часы работы, обычно в течение дня. Хотите быстрее? Позвоните напрямую в бар.",
+   858→  },
+   859→
+   860→  faq: {
+   861→    kicker: "Полезно знать",
+   862→    titlePre: "Вопросы, которые у нас ",
+   863→    titleEm: "спрашивают по-настоящему",
+   864→    titlePost: ".",
+   865→    lede: "Короткая версия того, что мы отвечаем у стойки каждый день. Чего-то не хватает — позвоните, напишите в директ или воспользуйтесь формой ниже.",
+   866→  },
+   867→
+   868→  visit: {
+   869→    kicker: "Визит",
+   870→    titlePre: "Приходите как есть. ",
+   871→    titleEm: "Уйдёте бодрыми.",
+   872→    lede: "Один адрес, один зал, одна обжарка. За бывшей гостиницей «Россия», в паре минут от метро Ойбек — утром ищите запах свежей обжарки.",
+   873→    addressLabel: "Адрес",
+   874→    hoursLabel: "Часы",
+   875→    days: {
+   876→      "Monday — Saturday": "Понедельник — суббота",
+   877→      Sunday: "Воскресенье",
+   878→    },
+   879→    callUs: "Позвонить",
+   880→    faster: "Быстрее любой формы",
+   881→    dmsOpen: "Директ открыт в часы работы",
+   882→    localTimeLabel: "Местное время в Ташкенте",
+   883→    transitNote: (transit: string) => transit,
+   884→  },
+   885→
+   886→  contact: {
+   887→    kicker: "Контакт",
+   888→    titlePre: "Пишите. ",
+   889→    titleEm: "Мы правда читаем.",
+   890→    lede: "Вопрос про зерно, идея события, коллаборация или просто спасибо бариста — всё попадает в одну и ту же внимательную почту.",
+   891→    whatsThis: "О чём речь?",
+   892→    topics: {
+   893→      general: "Просто вопрос",
+   894→      wholesale: "Опт",
+   895→      events: "События и МК",
+   896→      collaboration: "Коллаборация",
+   897→      shop: "Кофе и магазин",
+   898→    },
+   899→    sendCta: "Отправить сообщение",
+   900→    successTitle: "Сообщение отправлено.",
+   901→    successBody:
+   902→      "Спасибо — оно в нашей книге, ответим в часы работы, обычно в течение дня. Если срочно — телефон быстрее.",
+   903→  },
+   904→
+   905→  forms: {
+   906→    nameLabel: "Ваше имя",
+   907→    namePh: "Как к вам обращаться?",
+   908→    namePhShort: "Марат",
+   909→    emailLabel: "Email",
+   910→    businessEmailPh: "you@business.uz",
+   911→    phoneLabel: "Телефон",
+   912→    phonePh: "+998 … (если удобнее, чтобы позвонили вам)",
+   913→    phonePhShort: "+998 …",
+   914→    messageLabel: "Сообщение",
+   915→    messagePh: "Пишите свободно — мы читаем всё.",
+   916→    businessNameLabel: "Название заведения",
+   917→    businessNamePh: "Кофейня на углу",
+   918→    consent:
+   919→      "Согласен(на) на хранение обращения и контактных данных, чтобы команда могла ответить. Ничего не передаётся третьим лицам.",
+   920→    optional: "опционально",
+   921→    sending: "Отправляем…",
+   922→    sendAnother: "Написать ещё одно",
+   923→    topError: "Проверьте форму — часть полей заполнена неверно.",
+   924→    networkError:
+   925→      "Проблемы со связью — сообщение не улетело. Попробуйте ещё раз или позвоните нам.",
+   926→    genericError: "Что-то пошло не так. Попробуйте ещё раз.",
+   927→    responseNote: "Отвечаем в часы работы — обычно в течение дня.",
+   928→  },
+   929→
+   930→  status: {
+   931→    openShort: "Открыто",
+   932→    closedShort: "Закрыто",
+   933→    open: (time: string) => `Открыто сейчас — до ${time}`,
+   934→    closingSoon: (time: string) => `Открыто — последний налив до ${time}`,
+   935→    opensToday: (time: string) => `Сегодня откроемся в ${time}`,
+   936→    opensTomorrow: (time: string) => `Завтра откроемся в ${time}`,
+   937→    title: "Вычислено по опубликованным часам работы · Asia/Tashkent",
+   938→  },
+   939→
+   940→  footer: {
+   941→    explore: "Смотреть",
+   942→    hours: "Часы",
+   943→    findUs: "Найти нас",
+   944→    yandexLink: "Открыть в Яндекс Картах",
+   945→    builtLine: "Концепт v1 · Сделано с заботой в Ташкенте",
+   946→    aboutLine:
+   947→      "Спешелти-кофе, обжаренный в Ташкенте. Твоё идеальное место для экспериментов и наслаждения кофе — Афросиаб, 14/1.",
+   948→    conceptShort: "Независимый дизайн-концепт — не официальный сайт.",
+   949→  },
+   950→
+   951→  concept: {
+   952→    trigger: "Об этом концепте",
+   953→    title: "Об этом концепте",
+   954→    intro:
+   955→      "Этот сайт — независимый дизайн-концепт, созданный для демонстрации. Это не официальный сайт Coffee Nation, и никакого партнёрства или одобрения не подразумевается. Собран как предложение: «вот как мог бы ощущаться более иммерсивный цифровой опыт Coffee Nation».",
+   956→    imagery: {
+   957→      kicker: "Изображения",
+   958→      body: "Вся фотография на сайте — AI-концепты; ни одно изображение не является фото Coffee Nation, его зала или людей. Каждое изображение описано в одном файле и заменяется на собственную фотографию бизнеса без правки компонентов.",
+   959→    },
+   960→    facts: {
+   961→      kicker: "Факты и цены",
+   962→      body: "Адрес, телефон, часы, соцсети и позиции меню собраны из публичных листингов и профилей бизнеса (2024–2025). Цены ориентировочные и помечены как таковые. Ни один отзыв, награда или статистика не выдуманы.",
+   963→    },
+   964→    custom: {
+   965→      kicker: "Кастомизация",
+   966→      body: "Меню, товары, история, контакты, цвета и изображения живут в едином контент-слое — сайт перекрашивается и обновляется без редизайна.",
+   967→    },
+   968→  },
+   969→
+   970→  mobileBar: {
+   971→    label: "Быстрые действия",
+   972→    findCup: "Найти чашку",
+   973→    call: "Позвонить",
+   974→    map: "Карта",
+   975→  },
+   976→
+   977→  a11y: {
+   978→    skipToContent: "К содержимому",
+   979→    backToTop: "Наверх",
+   980→    printMenu: "Распечатать меню",
+   981→  },
+   982→};
+   983→
+   984→export const dictionaries: Record<Lang, UiStrings> = { en, ru };
+   985→
+   986→// ────────────────────────────────────────────────────────────────────────
+   987→//  Helpers
+   988→// ────────────────────────────────────────────────────────────────────────
+   989→
+   990→/**
+   991→ * Merge Russian overrides into a typed content array by `id`.
+   992→ * EN files stay the single source of truth for data (prices, flags);
+   993→ * RU files only carry translatable copy.
+   994→ */
+   995→export function localize<T extends { id: string }>(
+   996→  lang: Lang,
+   997→  items: readonly T[],
+   998→  ruById: Record<string, Partial<T>> | undefined,
+   999→): T[] {
+  1000→  if (lang === "en" || !ruById) return [...items];
+  1001→  return items.map((item) => ({ ...item, ...(ruById[item.id] ?? {}) }));
+  1002→}
+  1003→
+  1004→/**
+  1005→ * Translate API/zod validation messages (which arrive in EN from the
+  1006→ * shared schemas) into the active language. Exact matches first, then
+  1007→ * prefix rules for messages with dynamic parts (rate limiter).
+  1008→ */
+  1009→const VALIDATION_RU: Record<string, string> = {
+  1010→  "Phone must be 30 characters or fewer": "Телефон — не длиннее 30 символов",
+  1011→  "Enter a valid phone number, e.g. +998 90 123 45 67":
+  1012→    "Введите корректный номер телефона, например +998 90 123 45 67",
+  1013→  "Please confirm you agree to be contacted about your inquiry":
+  1014→    "Подтвердите согласие на контакт по вашему обращению",
+  1015→  "Please tell us your name (at least 2 characters)":
+  1016→    "Как к вам обращаться? (минимум 2 символа)",
+  1017→  "Name must be 80 characters or fewer": "Имя — не длиннее 80 символов",
+  1018→  "Enter a valid email address": "Введите корректный email",
+  1019→  "Tell us a little more (at least 10 characters)":
+  1020→    "Расскажите чуть подробнее (минимум 10 символов)",
+  1021→  "Message must be 2000 characters or fewer":
+  1022→    "Сообщение — не длиннее 2000 символов",
+  1023→  "Choose what your message is about": "Выберите, о чём сообщение",
+  1024→  "Please tell us your business name (at least 2 characters)":
+  1025→    "Название заведения (минимум 2 символа)",
+  1026→  "Business name must be 120 characters or fewer":
+  1027→    "Название — не длиннее 120 символов",
+  1028→  "Choose your business type": "Выберите тип заведения",
+  1029→  "Unknown area of interest": "Неизвестное направление",
+  1030→  "Choose up to 5 areas of interest": "Выберите до 5 направлений",
+  1031→  "Pick a taste direction": "Выберите направление вкуса",
+  1032→  "Pick a brew method": "Выберите способ заваривания",
+  1033→  "This field must remain empty": "Это поле должно остаться пустым",
+  1034→  "A couple of fields need attention — see the marks below.":
+  1035→    "Проверьте форму — часть полей заполнена неверно.",
+  1036→  "Validation failed": "Проверка не прошла — проверьте форму.",
+  1037→  "Something went wrong. Please try again.":
+  1038→    "Что-то пошло не так. Попробуйте ещё раз.",
+  1039→};
+  1040→
+  1041→export function trError(message: string, lang: Lang): string {
+  1042→  if (lang !== "ru") return message;
+  1043→  const exact = VALIDATION_RU[message];
+  1044→  if (exact) return exact;
+  1045→  const rate = message.match(/^Too many requests.*?(\d+)s?\.$/);
+  1046→  if (rate) return `Слишком много запросов — попробуйте через ${rate[1]} сек.`;
+  1047→  return message;
+  1048→}
+  1049→
+  1050→export function trFieldErrors(
+  1051→  fieldErrors: Record<string, string[]> | undefined,
+  1052→  lang: Lang,
+  1053→): Record<string, string[]> | undefined {
+  1054→  if (!fieldErrors || lang === "en") return fieldErrors;
+  1055→  const out: Record<string, string[]> = {};
+  1056→  for (const [key, msgs] of Object.entries(fieldErrors)) {
+  1057→    out[key] = msgs.map((m) => trError(m, lang));
+  1058→  }
+  1059→  return out;
+  1060→}
+  1061→

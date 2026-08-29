@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowRight, CalendarClock, Users, Timer, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/site/section-heading";
+import { Lexicon } from "@/components/site/lexicon";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/site/motion";
 import { learnFormats } from "@/content/learn";
 import { ruLearnFormats } from "@/content/i18n-ru-content";
@@ -134,6 +135,9 @@ export function LearnSection() {
         <Reveal className="mt-8">
           <p className="text-sm text-cream/60">{t.learn.cta}</p>
         </Reveal>
+
+        {/* Coffee lexicon — flip-cards with generic definitions */}
+        <Lexicon />
       </div>
     </section>
   );

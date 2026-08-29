@@ -15,8 +15,10 @@ import { VisitSection } from "@/components/site/visit-section";
 import { ContactSection } from "@/components/site/contact-section";
 import { BackToTop } from "@/components/site/back-to-top";
 import { MobileActionBar } from "@/components/site/mobile-action-bar";
+import { Tray } from "@/components/site/tray";
 import { Footer } from "@/components/site/footer";
 import { LanguageProvider } from "@/lib/lang-context";
+import { ShortlistProvider } from "@/lib/shortlist-context";
 import { SkipLink } from "@/components/site/skip-link";
 
 /**
@@ -36,7 +38,8 @@ import { SkipLink } from "@/components/site/skip-link";
 export default function Home() {
   return (
     <LanguageProvider>
-      <div className="flex min-h-screen flex-col">
+      <ShortlistProvider>
+        <div className="flex min-h-screen flex-col">
         <SkipLink />
         <Navbar />
         <main id="main" className="flex-1">
@@ -55,10 +58,12 @@ export default function Home() {
           <ContactSection />
         </main>
         <BackToTop />
+        <Tray />
         <MobileActionBar />
         <Footer />
         <FaqJsonLd />
       </div>
+      </ShortlistProvider>
     </LanguageProvider>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
@@ -13,6 +13,7 @@ import {
   CopyCheck,
   FlaskConical,
   Flower2,
+  Link2,
   Loader2,
   RotateCcw,
   Snowflake,
@@ -22,6 +23,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/site/section-heading";
+import { SaveButton } from "@/components/site/save-button";
 import type { BrewKey, FlavorKey, Recommendation } from "@/lib/types";
 import { useLang } from "@/lib/lang-context";
 import { cn } from "@/lib/utils";
@@ -63,6 +65,33 @@ const brewOptions: { id: BrewKey }[] = [
   { id: "any" },
 ];
 
+const TASTES: FlavorKey[] = ["chocolate", "fruity", "floral", "sweet", "experimental"];
+const BREWS: BrewKey[] = ["espresso", "filter", "frenchpress", "pourover", "any"];
+
+/** Serializes answers into a shareable ?cup= value (taste-brew-milk-cold). */
+function encodeCup(a: Answers): string | null {
+  if (!a.taste || !a.brew || a.milkOk === null || a.coldOk === null) return null;
+  return `${a.taste}-${a.brew}-${a.milkOk ? 1 : 0}-${a.coldOk ? 1 : 0}`;
+}
+
+/** Parses a ?cup= value back into answers; null when anything is off. */
+function decodeCup(raw: string | null): Answers | null {
+  if (!raw) return null;
+  const parts = raw.split("-");
+  if (parts.length !== 4) return null;
+  const [taste, brew, milk, cold] = parts;
+  if (!TASTES.includes(taste as FlavorKey)) return null;
+  if (!BREWS.includes(brew as BrewKey)) return null;
+  if (milk !== "0" && milk !== "1") return null;
+  if (cold !== "0" && cold !== "1") return null;
+  return {
+    taste: taste as FlavorKey,
+    brew: brew as BrewKey,
+    milkOk: milk === "1",
+    coldOk: cold === "1",
+  };
+}
+
 /** Legacy clipboard path for environments where the async API is blocked. */
 function legacyCopy(text: string): boolean {
   try {
@@ -96,6 +125,7 @@ export function FindYourCup() {
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<Recommendation[] | null>(null);
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const totalSteps = 3;
 
@@ -105,36 +135,58 @@ export function FindYourCup() {
     answers.milkOk !== null && answers.coldOk !== null,
   ][step];
 
-  const recommend = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/recommend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          taste: answers.taste,
-          brew: answers.brew,
-          milkOk: answers.milkOk ?? true,
-          coldOk: answers.coldOk ?? true,
+  const recommend = useCallback(
+    async (override?: Answers) => {
+      const a = override ?? answers;
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch("/api/recommend", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            taste: a.taste,
+            brew: a.brew,
+            milkOk: a.milkOk ?? true,
+            coldOk: a.coldOk ?? true,
+            lang,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "Recommendation failed");
+        setResults(data.recommendations as Recommendation[]);
+        trackEvent("coffee_recommendation", {
+          taste: a.taste ?? "",
+          brew: a.brew ?? "",
+          top: data.recommendations?.[0]?.drink?.id ?? "",
           lang,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || "Recommendation failed");
-      setResults(data.recommendations as Recommendation[]);
-      trackEvent("coffee_recommendation", {
-        taste: answers.taste ?? "",
-        brew: answers.brew ?? "",
-        top: data.recommendations?.[0]?.drink?.id ?? "",
-        lang,
-      });
-    } catch {
-      setError(t.fyc.error);
-    } finally {
-      setLoading(false);
-    }
-  }, [answers, lang, t]);
+        });
+      } catch {
+        setError(t.fyc.error);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [answers, lang, t]
+  );
+
+  /**
+   * Deep link: ?cup=taste-brew-milk-cold restores a shared quiz result.
+   * Runs once on mount, then the parameter is stripped so refreshing
+   * doesn't pin the visitor to someone else's answers.
+   */
+  const hydrated = useRef(false);
+  useEffect(() => {
+    if (hydrated.current) return;
+    hydrated.current = true;
+    const cup = new URLSearchParams(window.location.search).get("cup");
+    const restored = decodeCup(cup);
+    if (!restored || !restored.taste || !restored.brew) return;
+    setAnswers(restored);
+    void recommend(restored);
+    window.history.replaceState(null, "", window.location.pathname);
+    trackEvent("quiz_shared_open", { taste: restored.taste, brew: restored.brew });
+  }, []);
 
   const reset = () => {
     setStep(0);
@@ -163,6 +215,21 @@ export function FindYourCup() {
       setCopied(ok);
     }
     window.setTimeout(() => setCopied(false), 2200);
+  };
+
+  /** Copies a link that re-opens THIS result (?cup=…), answers restored. */
+  const copyLink = async () => {
+    const encoded = encodeCup(answers);
+    if (!encoded) return;
+    const url = `${window.location.origin}${window.location.pathname}?cup=${encoded}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setLinkCopied(true);
+    } catch {
+      setLinkCopied(legacyCopy(url));
+    }
+    trackEvent("quiz_share_link", { cup: encoded });
+    window.setTimeout(() => setLinkCopied(false), 2200);
   };
 
   const setA = <K extends keyof Answers>(key: K, value: Answers[K]) => {
@@ -277,6 +344,13 @@ export function FindYourCup() {
                       <Button asChild variant="outline" className="h-10 rounded-full border-espresso/25 px-5 text-sm font-semibold text-espresso hover:bg-sand/60">
                         <a href="#coffee">{t.fyc.seeBoard}</a>
                       </Button>
+                      <SaveButton
+                        kind="drink"
+                        id={results[0].drink.id}
+                        name={results[0].drink.name}
+                        saveLabel={t.fyc.saveMatch}
+                        savedLabel={t.fyc.savedMatch}
+                      />
                       <Button
                         type="button"
                         variant="ghost"
@@ -289,6 +363,19 @@ export function FindYourCup() {
                           <Copy className="mr-1.5 h-4 w-4" aria-hidden />
                         )}
                         {copied ? t.fyc.copied : t.fyc.copyMyMatch}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={copyLink}
+                        className="h-10 rounded-full px-4 text-sm font-medium text-muted-foreground hover:bg-sand/60 hover:text-espresso"
+                      >
+                        {linkCopied ? (
+                          <Check className="mr-1.5 h-4 w-4 text-sage" aria-hidden />
+                        ) : (
+                          <Link2 className="mr-1.5 h-4 w-4" aria-hidden />
+                        )}
+                        {linkCopied ? t.fyc.linkCopied : t.fyc.copyLink}
                       </Button>
                     </div>
                   </motion.article>

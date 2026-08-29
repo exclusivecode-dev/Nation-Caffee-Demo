@@ -14,6 +14,7 @@ import {
 } from "@/content/i18n-ru-content";
 import { localize } from "@/content/i18n";
 import { useLang } from "@/lib/lang-context";
+import { SaveButton } from "@/components/site/save-button";
 import { prefillContact } from "@/lib/contact-bus";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -177,6 +178,14 @@ function ProductCard({ product }: { product: ShopProduct }) {
             className="object-cover"
             loading="lazy"
           />
+          {/* Tray bookmark — floats over the photo, top-right */}
+          <SaveButton
+            kind="product"
+            id={product.id}
+            name={product.name}
+            variant="icon"
+            className="absolute top-3 right-3 z-10"
+          />
         </div>
       ) : (
         <div className="img-frame aspect-[5/3] rounded-none">
@@ -188,6 +197,13 @@ function ProductCard({ product }: { product: ShopProduct }) {
             sizes="(min-width: 640px) 30vw, calc(100vw - 3rem)"
             className="object-cover"
             loading="lazy"
+          />
+          <SaveButton
+            kind="product"
+            id={product.id}
+            name={product.name}
+            variant="icon"
+            className="absolute top-3 right-3 z-10"
           />
         </div>
       )}

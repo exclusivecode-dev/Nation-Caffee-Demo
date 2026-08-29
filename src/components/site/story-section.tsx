@@ -11,6 +11,7 @@ import {
 } from "@/content/i18n-ru-content";
 import { localize } from "@/content/i18n";
 import { useLang } from "@/lib/lang-context";
+import { cn } from "@/lib/utils";
 import { images } from "@/content/images";
 
 /**
@@ -59,7 +60,13 @@ export function StorySection() {
                   <h3 className="mt-1.5 font-display text-xl text-espresso sm:text-2xl">
                     {c.title}
                   </h3>
-                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
+                  <p
+                    className={cn(
+                      "mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]",
+                      // print-flavored detail: the opening chapter gets a drop cap
+                      i === 0 && "drop-cap"
+                    )}
+                  >
                     {c.body}
                   </p>
                 </Reveal>

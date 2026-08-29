@@ -124,6 +124,10 @@ export function Footer() {
             {t.footer.builtLine}
           </p>
         </div>
+        {/* Colophon — the honest small print of a design concept */}
+        <p className="mt-3 text-[0.6875rem] leading-relaxed text-cream/30">
+          {t.footer.colophon}
+        </p>
       </div>
     </footer>
   );

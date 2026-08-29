@@ -258,6 +258,41 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E");
   }
 
+  /* slow cinematic drift for the hero backdrop (reduced-motion safe:
+     killed by the global reduce guard like every other animation) */
+  @keyframes cn-kenburns {
+    from { transform: scale(1) translateX(0); }
+    to   { transform: scale(1.08) translateX(-1.2%); }
+  }
+  .animate-kenburns {
+    animation: cn-kenburns 22s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  /* editorial drop cap — first chapter of the story reads like print */
+  .drop-cap::first-letter {
+    font-family: var(--cn-font-display);
+    font-weight: 600;
+    font-size: 3.1em;
+    line-height: 0.82;
+    float: left;
+    margin: 0.08em 0.12em 0 0;
+    color: var(--terracotta);
+  }
+
+  /* faint coffee-ring stain ornament behind section headings */
+  .stain {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0.05;
+    color: var(--espresso);
+  }
+  .stain-dark {
+    color: var(--cream);
+    opacity: 0.07;
+  }
+
   .text-cream\/70 {
     color: color-mix(in srgb, var(--cream) 70%, transparent);
   }
@@ -292,18 +327,33 @@
     writing-mode: vertical-rl;
   }
 
-  /* marquee band */
+  /* marquee band — pauses politely when the reader stops on it */
   @keyframes cn-marquee {
     from { transform: translateX(0); }
     to   { transform: translateX(-50%); }
   }
   .animate-marquee {
     animation: cn-marquee 36s linear infinite;
+    will-change: transform;
+  }
+  .marquee-mask:hover .animate-marquee {
+    animation-play-state: paused;
   }
   .marquee-mask {
     mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
     -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
   }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Custom utilities                                                   */
+/* ------------------------------------------------------------------ */
+
+/* Position above the mobile action bar, respecting iOS safe-area insets.
+   (Kept as a real utility: arbitrary bottom calc + env() classes make
+   Tailwind 4 emit an invalid env() rule that breaks Lightning CSS.) */
+@utility bottom-above-mobilebar {
+  bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* ------------------------------------------------------------------ */

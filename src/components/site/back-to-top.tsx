@@ -40,7 +40,7 @@ export function BackToTop() {
           exit={reduce ? undefined : { opacity: 0, y: 16, scale: 0.9 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           className={cn(
-            "fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full lg:bottom-5",
+            "fixed bottom-above-mobilebar right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full lg:bottom-5",
             "border border-cream/15 bg-espresso/90 text-cream shadow-[0_8px_30px_rgba(20,12,6,0.35)]",
             "backdrop-blur transition-colors hover:border-caramel/60 hover:bg-espresso",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-caramel"

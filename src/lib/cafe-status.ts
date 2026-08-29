@@ -40,6 +40,25 @@ export function tashkentTime(): { hh: string; mm: string } {
   return { hh: String(h).padStart(2, "0"), mm: String(m).padStart(2, "0") };
 }
 
+export type GreetingBucket = "morning" | "afternoon" | "evening" | "night";
+
+/**
+ * Time-of-day bucket in Tashkent — drives the hero greeting chip.
+ * Derived only from the real clock; no invented content.
+ */
+export function tashkentGreeting(): { bucket: GreetingBucket; hh: string; mm: string } {
+  const { h, m } = tashkentNow();
+  const bucket: GreetingBucket =
+    h >= 5 && h < 11
+      ? "morning"
+      : h >= 11 && h < 17
+        ? "afternoon"
+        : h >= 17 && h < 23
+          ? "evening"
+          : "night";
+  return { bucket, hh: String(h).padStart(2, "0"), mm: String(m).padStart(2, "0") };
+}
+
 export function getCafeStatus(): CafeStatus {
   const { h, m, dow } = tashkentNow();
   const isSunday = dow === 0;

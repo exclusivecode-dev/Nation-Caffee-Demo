@@ -69,6 +69,12 @@ const en = {
     scrollHint: "Scroll for the full story",
     daysMonSat: "Mon–Sat",
     daysSun: "Sun",
+    greeting: {
+      morning: "Good morning from Tashkent",
+      afternoon: "Good afternoon from Tashkent",
+      evening: "Good evening from Tashkent",
+      night: "Still up? So is the espresso machine",
+    },
   },
 
   marquee: {
@@ -109,6 +115,11 @@ const en = {
     searchPlaceholder: "Search the menu — “latte”, “tonic”…",
     searchLabel: "Search the menu",
     clearSearch: "Clear search",
+    save: "Save to tray",
+    saved: "In your tray",
+    saveAria: (name: string) => `Save ${name} to your tray`,
+    savedAria: (name: string) => `${name} is in your tray — remove`,
+    savedNote: "Saved. Open the tray (bottom-left) to ask about everything at once.",
     resultsFound: (n: number) => `Found: ${n}`,
     emptyState: "Nothing matches that — try another word or category.",
     emptyFilter: "Nothing on this shelf yet — try another category.",
@@ -184,6 +195,10 @@ const en = {
     seeBoard: "See the full board",
     copyMyMatch: "Copy my match",
     copied: "Copied — see you at the bar",
+    copyLink: "Copy link",
+    linkCopied: "Link copied — results included",
+    saveMatch: "Save my match",
+    savedMatch: "In your tray",
     alsoWorth: "Also worth trying",
     copyText: (name: string, tagline: string, alternates: string) =>
       [
@@ -316,6 +331,9 @@ const en = {
     eventSlot: "Next dates: announced on Instagram — spots are limited per group.",
     askDates: "Ask about dates",
     cta: "Dates and seats are announced on Instagram — or just ask and we'll tell you what's coming up.",
+    lexiconKicker: "Coffee lexicon",
+    lexiconTitle: "Words you'll hear at the bar",
+    lexiconHint: "Tap a card to flip it",
     audiences: {
       curious: "For the curious",
       "home barista": "Home baristas",
@@ -465,9 +483,24 @@ const en = {
     findUs: "Find us",
     yandexLink: "Open in Yandex Maps",
     builtLine: "Concept v1 · Built with care in Tashkent",
+    colophon: "Set in Fraunces, Inter & JetBrains Mono · imagery: AI concept visuals",
     aboutLine:
       "Specialty coffee, roasted in Tashkent. Your ideal place for coffee experiments and enjoyment — Afrosiab Street 14/1.",
     conceptShort: "Independent design concept — not the official website.",
+  },
+
+  tray: {
+    label: "Your tray",
+    openAria: (n: number) => `Your tray — ${n} saved item${n === 1 ? "" : "s"}`,
+    emptyTitle: "Nothing on the tray yet",
+    emptyBody:
+      "Tap the bookmark on any drink on the board, a quiz match or a bag of beans — they gather here so you can ask about everything in one message.",
+    removeAria: (name: string) => `Remove ${name} from your tray`,
+    askAll: "Ask about all of these",
+    askMessage: (names: string) =>
+      `Hello! I'd like to ask about: ${names} — availability and current prices, please.`,
+    clear: "Clear the tray",
+    countLine: (n: number) => `${n} item${n === 1 ? "" : "s"} set aside`,
   },
 
   concept: {
@@ -548,6 +581,12 @@ const ru: UiStrings = {
     scrollHint: "Листайте — вся история ниже",
     daysMonSat: "Пн–Сб",
     daysSun: "Вс",
+    greeting: {
+      morning: "Доброе утро из Ташкента",
+      afternoon: "Добрый день из Ташкента",
+      evening: "Добрый вечер из Ташкента",
+      night: "Не спится? Кофемашина тоже",
+    },
   },
 
   marquee: {
@@ -586,6 +625,11 @@ const ru: UiStrings = {
       dessert: "Что-то маленькое на финише чашки.",
     },
     searchPlaceholder: "Найти в меню — «латте», «тоник»…",
+    save: "Сохранить в поднос",
+    saved: "На подносе",
+    saveAria: (name: string) => `Сохранить «${name}» на поднос`,
+    savedAria: (name: string) => `«${name}» на подносе — убрать`,
+    savedNote: "Готово. Откройте поднос (внизу слева), чтобы спросить обо всём сразу.",
     searchLabel: "Поиск по меню",
     clearSearch: "Сбросить поиск",
     resultsFound: (n: number) => `Найдено: ${n}`,
@@ -660,6 +704,10 @@ const ru: UiStrings = {
     comeTaste: "Прийти попробовать",
     seeBoard: "Вся кофейная доска",
     copyMyMatch: "Скопировать совпадение",
+    copyLink: "Скопировать ссылку",
+    linkCopied: "Ссылка скопирована — с результатом",
+    saveMatch: "Сохранить совпадение",
+    savedMatch: "На подносе",
     copied: "Скопировано — ждём у стойки",
     alsoWorth: "Ещё стоит попробовать",
     copyText: (name: string, tagline: string, alternates: string) =>
@@ -794,6 +842,9 @@ const ru: UiStrings = {
     eventSlot: "Ближайшие даты: анонсируем в Instagram — мест в группе немного.",
     askDates: "Спросить о датах",
     cta: "Даты и места объявляем в Instagram — или просто спросите, расскажем, что готовится.",
+    lexiconKicker: "Кофейный лексикон",
+    lexiconTitle: "Слова, которые звучат у барной стойки",
+    lexiconHint: "Нажмите на карточку, чтобы перевернуть",
     audiences: {
       curious: "Для любопытных",
       "home barista": "Домашним бариста",
@@ -943,9 +994,26 @@ const ru: UiStrings = {
     findUs: "Найти нас",
     yandexLink: "Открыть в Яндекс Картах",
     builtLine: "Концепт v1 · Сделано с заботой в Ташкенте",
+    colophon: "Набрано шрифтами Fraunces, Inter и JetBrains Mono · изображения: AI-концепты",
     aboutLine:
       "Спешелти-кофе, обжаренный в Ташкенте. Твоё идеальное место для экспериментов и наслаждения кофе — Афросиаб, 14/1.",
     conceptShort: "Независимый дизайн-концепт — не официальный сайт.",
+  },
+
+  tray: {
+    label: "Ваш поднос",
+    openAria: (n: number) =>
+      n === 1 ? "Ваш поднос — 1 сохранённый напиток" : `Ваш поднос — сохранено: ${n}`,
+    emptyTitle: "Поднос пока пуст",
+    emptyBody:
+      "Нажмите на закладку у любого напитка на доске, у совпадения из теста или у пачки зерна — они соберутся здесь, чтобы можно было спросить обо всём одним сообщением.",
+    removeAria: (name: string) => `Убрать «${name}» с подноса`,
+    askAll: "Спросить обо всём сразу",
+    askMessage: (names: string) =>
+      `Здравствуйте! Хочу спросить про: ${names} — наличие и актуальные цены, пожалуйста.`,
+    clear: "Очистить поднос",
+    countLine: (n: number) =>
+      n === 1 ? "1 напиток отложен" : `Отложено: ${n}`,
   },
 
   concept: {
